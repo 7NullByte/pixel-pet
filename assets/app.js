@@ -137,7 +137,7 @@ for (const [key, values] of Object.entries(OPTIONS)) {
     button.type = "button";
     button.dataset.value = value;
     if (key === "species") button.insertAdjacentHTML("beforeend", thumbnail(value));
-    if (key === "accessory" && value !== "auto" && value !== "none") button.insertAdjacentHTML("beforeend", drawing(`accessories/${value}`));
+    if (key === "accessory") button.insertAdjacentHTML("beforeend", drawing(`${value === "auto" || value === "none" ? "icons" : "accessories"}/${value}`));
     if (key === "excited") button.insertAdjacentHTML("beforeend", drawing(`faces/${value}`));
     button.append(LABELS[value] || value);
     button.addEventListener("click", () => (key === "excited" ? chooseFace(value) : set(key, value)));

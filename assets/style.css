@@ -51,7 +51,11 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--pink
 details>div{margin-top:8px;text-transform:capitalize}
 .pick{flex:1;min-width:130px}
 .pick select{display:block;width:100%;margin-top:4px}
-.art{display:block;margin:0 auto 4px;width:48px;height:36px;object-fit:contain}
+.art{display:block;margin:0 auto 4px;width:48px;height:36px;object-fit:contain;filter:drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))}
+#accessory{justify-content:center}
+#accessory button{width:112px;padding:8px 2px;font-size:15px}
+#accessory::before{content:"";order:1;width:100%;border-top:3px solid var(--ink);margin:4px 0}
+#accessory [data-value=auto],#accessory [data-value=none]{order:2}
 #faces{display:flex;flex-direction:column;gap:8px}
 summary{cursor:pointer;padding:8px 0;font-weight:700}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
