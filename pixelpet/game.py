@@ -12,6 +12,10 @@ ACHIEVEMENTS = {
     "night": lambda s: s.get("night", 0) >= 10,
     "weekend": lambda s: s.get("weekend", 0) >= 20,
     "explorer": lambda s: s.get("repos", 0) >= 5,
+    "reviewer": lambda s: s.get("reviews", 0) >= 10,
+    "builder": lambda s: s.get("pulls", 0) >= 10,
+    "legend": lambda s: s["level"] >= 10,
+    "streak100": lambda s: s["streak"] >= 100,
 }
 
 def new_state():
@@ -58,6 +62,8 @@ def update(state, events, cfg, now):
     state["streak"] = count_streak({t.date() for t in times}, now.date())
     state["night"] = sum(t.hour < 5 for t in times)
     state["weekend"] = sum(t.weekday() >= 5 for t in times)
+    state["reviews"] = sum(e["type"] == "PullRequestReviewEvent" for e in events)
+    state["pulls"] = sum(e["type"] == "PullRequestEvent" for e in events)
     state["repos"] = len({e["repo"]["name"] for e in events if "repo" in e})
     state["mood"] = mood_for(state["week"], cfg)
     return refresh(state)

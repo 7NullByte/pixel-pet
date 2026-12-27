@@ -1,4 +1,5 @@
 import json, os, urllib.request
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from .cache import cached
@@ -31,7 +32,8 @@ def fetch_events(user, pages=3):
 
 LANGUAGES = {"Python": "frog", "JavaScript": "fox", "TypeScript": "cat", "Rust": "bear", "Go": "hamster",
              "Java": "dog", "C": "robot", "C++": "dragon", "C#": "unicorn", "PHP": "koala", "Ruby": "pig",
-             "Swift": "rabbit", "Kotlin": "lion", "HTML": "panda", "CSS": "blob", "Lua": "owl", "Shell": "penguin"}
+             "Swift": "rabbit", "Kotlin": "lion", "HTML": "panda", "CSS": "blob", "Lua": "owl", "Shell": "penguin",
+             "Dart": "octopus", "Scala": "monkey", "R": "duck", "Elixir": "bee", "Haskell": "turtle", "Dockerfile": "cow"}
 
 @cached(86400)
 def pet_for_language(user):
@@ -41,7 +43,7 @@ def pet_for_language(user):
         req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
     with urllib.request.urlopen(req, timeout=30) as resp:
         langs = [x["language"] for x in json.load(resp) if x["language"] and not x["fork"]]
-    return LANGUAGES.get(max(set(langs), key=langs.count), "ghost") if langs else "cat"
+    return LANGUAGES.get(Counter(langs).most_common(1)[0][0], "ghost") if langs else "cat"
 
 @cached(600)
 def fetch_calendar(user):

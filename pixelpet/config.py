@@ -1,15 +1,17 @@
 import re
 from .sprites import SPECIES
 
-DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on", "pet": "", "face": "on", "hide": "",
+DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on", "pet": "", "face": "on", "hide": "", "lang": "en",
             "mood_thresholds": {"excited": 40, "happy": 15, "ok": 6, "bored": 3, "sad": 1}}
 
 HIDEABLE = ("name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season")
 
 def validate(cfg):
-    for key, allowed in (("species", (*SPECIES, "custom")), ("face", ("on", "off")), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent")),
+    for key, allowed in (("species", (*SPECIES, "custom")), ("face", ("on", "off")), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro")),
                          ("accessory", ("auto", "none", "bow", "crown", "glasses", "tophat", "headphones",
-                                       "flower", "halo", "scarf", "partyhat", "cap", "monocle")),
+                                       "flower", "halo", "scarf", "partyhat", "cap", "monocle",
+                                       "wizard", "santa", "shades", "eyepatch")),
+                         ("lang", ("en", "pl")),
                          ("stats", ("on", "off"))):
         if cfg[key] not in allowed:
             raise ValueError(f"{key}: allowed values are {allowed}")

@@ -32,7 +32,9 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 
 ## Features
 
-- 20 species, 6 themes, 11 accessories
+- 26 species, 9 themes, 15 accessories
+- card in English or Polish (`lang=pl`)
+- evolution and mood preview in the builder, SVG download
 - 6 animated moods driven by your last 7 days
 - XP, levels, evolution, day streaks and achievements
 - draw your own pet pixel by pixel in the builder
@@ -43,9 +45,9 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 | Parameter | Values | Default |
 |---|---|---|
 | `user` | GitHub username (required) | |
-| `species` | cat, dog, fox, panda, frog, blob, ghost, robot, rabbit, penguin, owl, bear, pig, koala, mouse, lion, unicorn, alien, hamster, dragon, custom | cat |
-| `theme` | dark, light, neon, ocean, forest, transparent | dark |
-| `accessory` | auto, none, bow, crown, glasses, tophat, headphones, flower, halo, scarf, partyhat, cap, monocle | auto |
+| `species` | cat, dog, fox, panda, frog, blob, ghost, robot, rabbit, penguin, owl, bear, pig, koala, mouse, lion, unicorn, alien, hamster, dragon, duck, cow, monkey, bee, turtle, octopus, custom | cat |
+| `theme` | dark, light, neon, ocean, forest, transparent, sunset, candy, retro | dark |
+| `accessory` | auto, none, bow, crown, glasses, tophat, headphones, flower, halo, scarf, partyhat, cap, monocle, wizard, santa, shades, eyepatch | auto |
 | `name` | up to 16 characters | Byte |
 
 <details>
@@ -53,6 +55,9 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 
 | Parameter | Values | Default |
 |---|---|---|
+| `lang` | en, pl (language of the card) | en |
+| `demo` | egg, baby, adult, legend: sample card marked DEMO, no username needed | |
+| `mood` | excited, happy, ok, bored, sad, sleep (only with `demo`) | happy |
 | `stats` | on, off | on |
 | `pet` | 140-character drawing code, used with `species=custom` | |
 | `face` | on, off (animated face on custom pets) | on |
@@ -128,6 +133,13 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 | ☄️ | 30-day streak |
 | 💎 | earn 1000 XP |
 | 🚀 | publish your first release |
+| 🦉 | 10 recent events between midnight and 5:00 |
+| 🏖️ | 20 recent events on weekends |
+| 🧭 | recent activity in 5 repositories |
+| 🔍 | 10 recent pull request reviews |
+| 🔀 | 10 recent pull request events |
+| 👑 | reach level 10 |
+| 🏆 | 100-day streak |
 
 ## FAQ
 

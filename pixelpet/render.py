@@ -6,13 +6,23 @@ from .sprites import SPECIES, EGG, FACES
 THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#24292f", "#d0d7de"),
           "neon": ("#12002b", "#00f5d4", "#f15bb5"),
           "ocean": ("#03253a", "#caf0f8", "#0077b6"), "forest": ("#14281d", "#d8f3dc", "#40916c"),
-          "transparent": ("none", "#8b949e", "#8b949e")}
+          "transparent": ("none", "#8b949e", "#8b949e"),
+          "sunset": ("#2d1b3d", "#ffd6a5", "#ff7b54"), "candy": ("#ffe5f1", "#6a2c70", "#ff8fc7"),
+          "retro": ("#9bbc0f", "#0f380f", "#306230")}
 MOODS = {"excited": ("#ff6ac1", 0.4, "translateY(-14px)"), "happy": ("#7ee787", 0.7, "translateY(-8px)"),
          "ok": ("#79c0ff", 1.5, "translateY(-4px)"), "bored": ("#d2a8ff", 3.0, "translateX(9px)"),
          "sad": ("#6e9bd1", 2.5, "translateY(3px)"), "sleep": ("#8b949e", 3.5, "translateY(2px)")}
-TEXT = {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad",
-        "sleep": "sleeping", "level": "Level", "streak": "Day streak", "week": "7-day activity"}
-ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀", "night": "🦉", "weekend": "🏖️", "explorer": "🧭"}
+TEXT = {
+    "en": {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad", "sleep": "sleeping",
+           "level": "Level", "streak": "Day streak", "week": "7-day activity", "next": "next",
+           "g_streak7": "7-day streak", "g_xp1000": "1000 XP", "g_streak30": "30-day streak",
+           "g_legend": "level 10", "g_streak100": "100-day streak"},
+    "pl": {"excited": "zachwycony!", "happy": "szczęśliwy", "ok": "spokojny", "bored": "znudzony", "sad": "smutny",
+           "sleep": "śpi", "level": "Poz.", "streak": "Seria dni", "week": "Aktywność 7 dni", "next": "cel",
+           "g_streak7": "seria 7 dni", "g_xp1000": "1000 XP", "g_streak30": "seria 30 dni",
+           "g_legend": "poziom 10", "g_streak100": "seria 100 dni"}}
+ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀", "night": "🦉", "weekend": "🏖️", "explorer": "🧭",
+         "reviewer": "🔍", "builder": "🔀", "legend": "👑", "streak100": "🏆"}
 HEART = "M0 4q0-5 5-5t5 4q0-4 5-4t5 5q0 5-10 12Q0 9 0 4z"
 
 def effects(mood):
@@ -82,6 +92,15 @@ def accessory(wear, left, top, size):
         "partyhat": f'<path d="M{mid - 20} {top + 8}L{mid} {top - 30}L{mid + 20} {top + 8}z" fill="#a371f7"/><circle cx="{mid}" cy="{top - 30}" r="6" fill="#ffd700"/>',
         "cap": f'<path d="M{mid - 28} {top + 8}q0-30 28-30t28 30h22v6h-78z" fill="#2f81f7"/>',
         "monocle": f'<g fill="none" stroke="#ffd700" stroke-width="3"><circle cx="{left + 10 * size}" cy="{eye + size // 2}" r="{size + 4}"/><path d="M{left + 11 * size} {eye + 2 * size}l8 24"/></g>',
+        "wizard": f'<path d="M{mid - 26} {top + 8}L{mid + 6} {top - 34}L{mid + 26} {top + 8}z" fill="#3b4cc0"/>'
+                  f'<rect x="{mid - 34}" y="{top + 5}" width="68" height="6" rx="3" fill="#3b4cc0"/>'
+                  f'<circle cx="{mid}" cy="{top - 8}" r="4" fill="#ffd700"/>',
+        "santa": f'<path d="M{mid - 26} {top + 8}Q{mid - 4} {top - 36} {mid + 34} {top - 8}L{mid + 20} {top + 8}z" fill="#d7263d"/>'
+                 f'<rect x="{mid - 30}" y="{top + 4}" width="56" height="9" rx="4" fill="#ffffff"/><circle cx="{mid + 34}" cy="{top - 8}" r="6" fill="#ffffff"/>',
+        "shades": "".join(f'<rect x="{left + c * size}" y="{eye - size // 2}" width="{4 * size}" height="{2 * size}" rx="3" fill="#111418" stroke="#8b949e"/>' for c in (2, 8))
+                  + f'<path d="M{left + 6 * size} {eye}h{2 * size}" stroke="#111418" stroke-width="4"/>',
+        "eyepatch": f'<path d="M{left + size} {top + 2 * size}L{left + 13 * size} {top + 6 * size}" stroke="#111418" stroke-width="3"/>'
+                    f'<circle cx="{left + 10 * size}" cy="{eye + size // 2}" r="{size + 3}" fill="#111418"/>',
     }
     return extra.get(wear, "")
 
@@ -95,22 +114,22 @@ def season(now):
         out += '<text x="162" y="24" style="font-size:16px">🌙</text>'
     return out
 
-def next_goal(state):
-    for key, field, goal, label in (("streak7", "streak", 7, "7-day streak"), ("xp1000", "xp", 1000, "1000 XP"),
-                                    ("streak30", "streak", 30, "30-day streak")):
+def next_goal(state, t):
+    for key, field, goal in (("streak7", "streak", 7), ("xp1000", "xp", 1000), ("streak30", "streak", 30),
+                             ("legend", "level", 10), ("streak100", "streak", 100)):
         if key not in state["achievements"]:
-            return f"next: {label} {min(99, 100 * state[field] // goal)}%"
+            return f'{t["next"]}: {t["g_" + key]} {min(99, 100 * state[field] // goal)}%'
     return ""
 
 def render(state, cfg, now=None):
     now = now or datetime.now(timezone.utc)
     hide = set(cfg.get("hide", "").split(","))
     bg, fg, line = THEMES[cfg["theme"]]
-    t, (accent, speed, move) = TEXT, MOODS[state["mood"]]
+    t, (accent, speed, move) = TEXT[cfg.get("lang", "en")], MOODS[state["mood"]]
     level = state["level"]
     low, high = 50 * (level - 1) ** 2, 50 * level ** 2
     bar = max(0, min(240, round(240 * (state["xp"] - low) / (high - low))))
-    badges = " ".join(ICONS[a] for a in state["achievements"] if a in ICONS)
+    badges = [ICONS[a] for a in state["achievements"] if a in ICONS]
     width = 480 if cfg["stats"] == "on" else 190
     name = str(cfg["name"])
     level_text = " · ".join(x for k, x in (("level", f'{t["level"]} {level}'), ("xp", f'XP {state["xp"]}/{high}')) if k not in hide)
@@ -124,9 +143,9 @@ def render(state, cfg, now=None):
         panel += (f'<rect x="200" y="94" width="240" height="8" fill="{line}"/>'
                   f'<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>')
     if "achievements" not in hide:
-        panel += f'<text x="200" y="167">{badges}</text>'
+        panel += "".join(f'<text x="{200 + i % 6 * 20}" y="{160 + i // 6 * 15}">{b}</text>' for i, b in enumerate(badges))
     if "progress" not in hide:
-        panel += pixel_text(340, 166, next_goal(state), 1, fg)
+        panel += pixel_text(340, 166, next_goal(state, t), 1, fg)
     extras = ("" if "effects" in hide else effects(state["mood"])) + ("" if "season" in hide else season(now))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width * 2}" height="360" viewBox="0 0 {width} 180">
 <title>{escape(str(cfg["name"]))}</title>

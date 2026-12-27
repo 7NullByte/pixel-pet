@@ -10,6 +10,12 @@ GLYPHS = {c: [int(r[i:i + 2], 16) for i in range(0, 14, 2)] for c, r in zip(UPPE
 LOWER = {"p": [0, 0, 30, 17, 17, 17, 30, 16, 16], "i": [4, 0, 12, 4, 4, 4, 14], "x": [0, 0, 17, 10, 4, 10, 17],
          "e": [0, 0, 14, 17, 31, 16, 14], "l": [12, 4, 4, 4, 4, 4, 14], "t": [8, 8, 28, 8, 8, 9, 6]}
 
+# base letter and the extra pixels (column, row) drawn above or below it
+ACCENT = ((2, -1), (3, -2))
+POLISH = {"Ć": ("C", ACCENT), "Ń": ("N", ACCENT), "Ó": ("O", ACCENT), "Ś": ("S", ACCENT), "Ź": ("Z", ACCENT),
+          "Ż": ("Z", ((2, -2),)), "Ą": ("A", ((3, 7), (4, 8))), "Ę": ("E", ((3, 7), (4, 8))),
+          "Ł": ("L", ((2, 2), (1, 3)))}
+
 def pixel_text(x, y, text, size, color, center=False, lower=False):
     if center:
         x -= (len(text) * 6 - 1) * size // 2
@@ -17,6 +23,10 @@ def pixel_text(x, y, text, size, color, center=False, lower=False):
     for i, char in enumerate(text):
         if char == " ":
             continue
+        base, marks = POLISH.get(char.upper(), (char, ()))
+        for col, row in marks:
+            path.append(f"M{x + (i * 6 + col) * size} {y + (row - 7) * size}h{size}v{size}h-{size}z")
+        char = base
         rows = (LOWER.get(char) if lower else None) or GLYPHS.get(char.upper(), GLYPHS["?"])
         for row, bits in enumerate(rows):
             for col in range(5):

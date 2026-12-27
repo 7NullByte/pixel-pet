@@ -34,6 +34,17 @@ SPECIES = {
                 + ["#wwwooooooowww#"[:13] + "#"] * 2 + [".#wwwwwwwwww#.", B]),
     "dragon": ("#57c785", [".#..........#.", ".##........##.", ".#d########d#."] + [F] * 5
                + [".#oooooooooo#.", "..##.####.##.."]),
+    "duck": ("#ffd93b", ["......##......", "....##oo##....", "...#oooooo#...", "..#oooooooo#.."]
+             + [".#oooooooooo#."] + ["#oooddddddooo#"] + [F] * 2 + [".#oooooooooo#.", B]),
+    "cow": ("#f5f5f0", [".ww........ww.", ".#w########w#.", "#dd#oooooo#dd#"] + ["#ddoooooooooo#"] + [F] * 2
+            + ["#oowwwwwwwwoo#"] * 2 + [".#wwwwwwwwww#.", B]),
+    "monkey": ("#a5673f", ["....######....", "..##oooooo##..", ".#oooooooooo#.", "##owwwoowwwo##", "w#wwwwwwwwww#w",
+               "w#wwwwwwwwww#w", "##wwwwwwwwww##", ".#owwwwwwwwo#.", "..#oooooooo#..", "...########..."]),
+    "bee": ("#ffd23f", ["..##......##..", "....#....#....", "..##########.."] + [F] * 2 + ["#dddddddddddd#"] + [F] * 2 + [".#dddddddddd#.", "..##########.."]),
+    "turtle": ("#5fbf8f", ["..............", "....######....", "..##oooooo##..", ".#oooooooooo#."] + [F] * 4
+               + ["#dddddddddddd#", ".##..####..##."]),
+    "octopus": ("#e880c0", ["....######....", "..##oooooo##..", ".#oooooooooo#."] + [F] * 5
+                + ["#o##o#oo#o##o#", "##..##..##..##"]),
 }
 EGG = ["..............", ".....####.....", "....#oooo#....", "...#oooooo#...", "..#oo##oooo#..",
        "..#oooo##oo#..", "..#oooooooo#..", "..#oooooooo#..", "...#oooooo#...", "....######...."]

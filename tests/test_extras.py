@@ -13,6 +13,28 @@ class ExtrasTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build(q, fetch=lambda u: EV)
 
+class NewFeaturesTest(unittest.TestCase):
+    def test_demo_needs_no_github(self):
+        def fetch(u):
+            raise AssertionError("demo must not call GitHub")
+        for stage in ("egg", "baby", "adult", "legend"):
+            xml.dom.minidom.parseString(build(f"demo={stage}&mood=sad&lang=pl&species=auto", fetch=fetch))
+        for q in ("demo=god", "demo=adult&mood=zzz", "demo=adult&theme=zzz"):
+            with self.assertRaises(ValueError):
+                build(q, fetch=fetch)
+
+    def test_new_options(self):
+        for q in ("theme=retro&lang=pl", "theme=candy&accessory=wizard", "species=octopus&accessory=santa",
+                  "species=bee&accessory=shades", "accessory=eyepatch&theme=sunset"):
+            xml.dom.minidom.parseString(build("user=a&" + q, fetch=lambda u: EV))
+        with self.assertRaises(ValueError):
+            build("user=a&lang=de", fetch=lambda u: EV)
+
+    def test_review_achievement(self):
+        events = [dict(EV[0], id=str(i), type="PullRequestReviewEvent") for i in range(10)]
+        state = game.update(game.new_state(), events, config.DEFAULTS, datetime.fromisoformat("2026-12-27T12:00:00+00:00"))
+        self.assertIn("reviewer", state["achievements"])
+
 class CalendarTest(unittest.TestCase):
     def test_week_and_streak(self):
         today = date(2026, 12, 27)

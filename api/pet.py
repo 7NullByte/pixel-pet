@@ -6,7 +6,8 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from pixelpet import config, game, github, store, tz
-from pixelpet.render import render
+from pixelpet.font import pixel_text
+from pixelpet.render import render, MOODS
 
 def card(q, fetch):
     user, team = q.get("user", ""), q.get("team", "")
@@ -18,10 +19,7 @@ def card(q, fetch):
         source = user
     else:
         raise ValueError("Add ?user=YOUR_USERNAME")
-    color = q.get("color", "").lstrip("#")
-    cfg = {**config.DEFAULTS,
-           **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide") if k in q},
-           "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""}
+    cfg = settings(q)
     auto = cfg["species"] == "auto"
     if auto:
         cfg["species"] = "cat"
@@ -46,8 +44,32 @@ def card(q, fetch):
         game.use_calendar(state, calendar, cfg, now.date())
     return render(state, cfg, now)
 
+STAGE_LEVELS = {"egg": 1, "baby": 2, "adult": 5, "legend": 10}
+
+def demo(q):
+    """Sample card for the builder. Uses no GitHub data and is always marked as a demo."""
+    stage, mood = q["demo"], q.get("mood", "happy")
+    if stage not in STAGE_LEVELS or mood not in MOODS:
+        raise ValueError("demo: use egg, baby, adult or legend and a known mood")
+    cfg = settings(q)
+    if cfg["species"] == "auto":
+        cfg["species"] = "cat"
+    cfg = config.validate(cfg)
+    level = STAGE_LEVELS[stage]
+    state = dict(game.new_state(), stage=stage, level=level, mood=mood, xp=50 * (level - 1) ** 2 + 20)
+    mark = pixel_text(8, 172, "DEMO", 1, "#ff5c8a")
+    return render(state, cfg, datetime.now(tz.DEFAULT)).replace("\n</svg>", mark + "\n</svg>")
+
+def settings(q):
+    color = q.get("color", "").lstrip("#")
+    return {**config.DEFAULTS,
+            **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide", "lang") if k in q},
+            "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""}
+
 def build(query, fetch=github.fetch_events):
     q = {k: v[0] for k, v in parse_qs(query).items()}
+    if q.get("demo"):
+        return demo(q)
     if not q.get("vs"):
         return card(q, fetch)
     with ThreadPoolExecutor(2) as pool:
@@ -69,6 +91,8 @@ class handler(BaseHTTPRequestHandler):
             status, kind, body = 400, "text/plain", str(e)
         except urllib.error.HTTPError as e:
             status, kind, body = 502, "text/plain", f"GitHub API: error {e.code}"
+        except OSError:
+            status, kind, body = 502, "text/plain", "GitHub API: unreachable"
         self.send_response(status)
         self.send_header("Content-Type", kind + "; charset=utf-8")
         self.send_header("Cache-Control", "public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400" if status == 200 else "no-store")
