@@ -18,7 +18,6 @@ def fetch_events(user, pages=3):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
 
-    # with a token the rate limit is high, so ask for all pages at once
     if os.environ.get("GITHUB_TOKEN"):
         with ThreadPoolExecutor(pages) as pool:
             return [event for batch in pool.map(get, range(1, pages + 1)) for event in batch]
@@ -47,7 +46,6 @@ def pet_for_language(user):
 
 @cached(600)
 def fetch_calendar(user):
-    """Contribution calendar of the last year. Needs GITHUB_TOKEN, otherwise returns None."""
     token = os.environ.get("GITHUB_TOKEN")
     if not token:
         return None

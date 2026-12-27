@@ -30,11 +30,23 @@ class NewFeaturesTest(unittest.TestCase):
 
     def test_every_accessory_has_a_drawing(self):
         for wear in ("bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap",
-                     "monocle", "wizard", "santa", "shades", "eyepatch"):
+                     "monocle", "wizard", "santa", "shades", "eyepatch", "chef", "graduate", "cowboy", "viking", "antenna", "tie", "medal", "mustache"):
             svg = build(f"demo=adult&accessory={wear}", fetch=lambda u: EV)
             xml.dom.minidom.parseString(svg)
             for round_shape in ("<circle", "<ellipse", "<text", "rx="):
                 self.assertNotIn(round_shape, svg)
+
+class FaceTest(unittest.TestCase):
+    def test_excited_face_is_only_for_custom_pets(self):
+        pet = "species=custom&pet=" + "." * 70 + "o" * 70
+        card = lambda q: build(q, fetch=lambda u: EV)
+        for face in config.EXCITED_FACES:
+            xml.dom.minidom.parseString(card(f"demo=adult&mood=excited&{pet}&excited={face}"))
+        self.assertNotEqual(card(f"demo=adult&mood=excited&{pet}&excited=love"), card(f"demo=adult&mood=excited&{pet}"))
+        self.assertEqual(card("demo=adult&mood=excited&excited=love"), card("demo=adult&mood=excited"))
+        self.assertEqual(card(f"demo=adult&mood=sad&{pet}&excited=love"), card(f"demo=adult&mood=sad&{pet}"))
+        with self.assertRaises(ValueError):
+            card("demo=adult&excited=zzz")
 
 class CalendarTest(unittest.TestCase):
     def test_week_and_streak(self):

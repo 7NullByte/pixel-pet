@@ -3,19 +3,19 @@ const OPTIONS = {
     "bear", "pig", "koala", "mouse", "lion", "unicorn", "alien", "hamster", "duck", "cow", "monkey", "bee", "turtle", "octopus"],
   theme: ["dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro"],
   accessory: ["auto", "none", "bow", "crown", "glasses", "tophat",
-    "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch"],
+    "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch",
+    "chef", "graduate", "cowboy", "viking", "antenna", "tie", "medal", "mustache"],
+  excited: ["classic", "wink", "stars", "love", "tongue", "bigeyes", "cool", "grin", "shock"],
 };
-const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on", hide: "", vs: "" };
+const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on", hide: "", vs: "", excited: "classic" };
 const LABELS = { tophat: "top hat", partyhat: "party hat", ok: "calm", sleep: "sleeping" };
 const STORAGE = "pixel-pet";
-const view = { stage: "", mood: "happy" }; // preview only, never part of the code
+const view = { stage: "", mood: "happy" };
 const $ = (id) => document.getElementById(id);
 const state = { ...DEFAULTS };
 let format = "markdown";
 let timer;
 
-// Settings live in localStorage, so the address bar stays clean.
-// Old links with "#user=…" are still read once and then removed from the address.
 function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE)) || {}; } catch {}
@@ -39,13 +39,12 @@ function save() {
 function buildUrl() {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(state)) {
-    if (state.species !== "custom" && (key === "pet" || key === "face")) continue;
+    if (state.species !== "custom" && (key === "pet" || key === "face" || key === "excited")) continue;
     if (value && (key === "user" || key === "species" || value !== DEFAULTS[key])) params.set(key, value);
   }
   return `${location.origin}/api/pet?${params}`;
 }
 
-// What the preview shows: the real card, or a sample when a stage is picked or there is no username yet.
 function previewUrl() {
   if (state.user && !view.stage) return buildUrl();
   const url = new URL(buildUrl());
@@ -67,6 +66,7 @@ function sync() {
   $("defaultColor").disabled = !state.color;
   $("stats").checked = state.stats === "on";
   $("face").checked = state.face === "on";
+  $("faces").hidden = state.face !== "on";
   $("auto").checked = state.species === "auto";
   $("vs").value = state.vs;
   for (const box of document.querySelectorAll("[data-hide]")) box.checked = !state.hide.split(",").includes(box.dataset.hide);
@@ -101,7 +101,6 @@ function refresh(delay = 150) {
     $("status").textContent = "Usernames use only letters, numbers and hyphens.";
     return;
   }
-  // keep the old pet on screen, dimmed, until the new one arrives
   img.classList.add("loading");
   if (img.hidden) $("status").textContent = "Loading your pet…";
   timer = setTimeout(() => {
@@ -122,14 +121,26 @@ function thumbnail(name) {
   return `<svg viewBox="0 0 14 10" aria-hidden="true">${rects.join("")}</svg>`;
 }
 
+const drawing = (path) => `<img class="art" src="/assets/${path}.svg" alt="">`;
+
+function chooseFace(value) {
+  Object.assign(state, { species: "custom", pet: editor.code(), excited: value });
+  Object.assign(view, { stage: "adult", mood: "excited" });
+  $("stage").value = view.stage;
+  $("mood").value = view.mood;
+  refresh();
+}
+
 for (const [key, values] of Object.entries(OPTIONS)) {
   for (const value of values) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.value = value;
     if (key === "species") button.insertAdjacentHTML("beforeend", thumbnail(value));
+    if (key === "accessory" && value !== "auto" && value !== "none") button.insertAdjacentHTML("beforeend", drawing(`accessories/${value}`));
+    if (key === "excited") button.insertAdjacentHTML("beforeend", drawing(`faces/${value}`));
     button.append(LABELS[value] || value);
-    button.addEventListener("click", () => set(key, value));
+    button.addEventListener("click", () => (key === "excited" ? chooseFace(value) : set(key, value)));
     $(key).append(button);
   }
 }
@@ -183,7 +194,6 @@ $("copy").addEventListener("click", async () => {
   setTimeout(() => { $("copy").textContent = "Copy code"; }, 1500);
 });
 
-// extra options: auto pet, battle, visibility
 (() => {
   const names = ["name", "mood", "level", "xp", "streak", "week", "effects", "season"];
   const box = document.createElement("div");

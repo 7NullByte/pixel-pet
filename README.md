@@ -32,7 +32,8 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 
 ## Features
 
-- 26 species, 9 themes, 15 accessories
+- 26 species, 9 themes, 23 accessories
+- 9 excited faces for your own pet
 - evolution and mood preview in the builder, SVG download
 - 6 animated moods driven by your last 7 days
 - XP, levels, evolution and day streaks
@@ -47,7 +48,7 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 | `user` | GitHub username (required) | |
 | `species` | cat, dog, fox, panda, frog, blob, ghost, robot, rabbit, penguin, owl, bear, pig, koala, mouse, lion, unicorn, alien, hamster, dragon, duck, cow, monkey, bee, turtle, octopus, custom | cat |
 | `theme` | dark, light, neon, ocean, forest, transparent, sunset, candy, retro | dark |
-| `accessory` | auto, none, bow, crown, glasses, tophat, headphones, flower, halo, scarf, partyhat, cap, monocle, wizard, santa, shades, eyepatch | auto |
+| `accessory` | auto, none, bow, crown, glasses, tophat, headphones, flower, halo, scarf, partyhat, cap, monocle, wizard, santa, shades, eyepatch, chef, graduate, cowboy, viking, antenna, tie, medal, mustache | auto |
 | `name` | up to 16 characters | Byte |
 
 <details>
@@ -60,6 +61,7 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 | `stats` | on, off | on |
 | `pet` | 140-character drawing code, used with `species=custom` | |
 | `face` | on, off (animated face on custom pets) | on |
+| `excited` | classic, wink, stars, love, tongue, bigeyes, cool, grin, shock (custom pets only) | classic |
 | `hide` | comma list: name, mood, level, xp, streak, week, effects, season | |
 | `species=auto` | picks a pet from your most used language | |
 | `vs` | second username, shows a battle card | |

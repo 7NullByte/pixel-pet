@@ -26,7 +26,6 @@ def mood_for(week, cfg):
     return next((m for m, need in sorted(cfg["mood_thresholds"].items(), key=lambda x: -x[1]) if week >= need), "sleep")
 
 def use_calendar(state, calendar, cfg, today):
-    """calendar: {date: contributions}, the same numbers as the profile graph."""
     state["week"] = sum(n for d, n in calendar.items() if 0 <= (today - d).days < 7)
     state["streak"] = count_streak({d for d, n in calendar.items() if n}, today)
     state["mood"] = mood_for(state["week"], cfg)

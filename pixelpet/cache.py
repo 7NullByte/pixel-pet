@@ -2,7 +2,6 @@ import threading, time
 from functools import wraps
 
 def cached(seconds, size=256):
-    """Keep results in memory while the server instance stays warm. None is never kept."""
     def wrap(fn):
         items, lock = {}, threading.Lock()
 

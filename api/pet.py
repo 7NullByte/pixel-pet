@@ -47,7 +47,6 @@ def card(q, fetch):
 STAGE_LEVELS = {"egg": 1, "baby": 2, "adult": 5, "legend": 10}
 
 def demo(q):
-    """Sample card for the builder. Uses no GitHub data and is always marked as a demo."""
     stage, mood = q["demo"], q.get("mood", "happy")
     if stage not in STAGE_LEVELS or mood not in MOODS:
         raise ValueError("demo: use egg, baby, adult or legend and a known mood")
@@ -63,7 +62,7 @@ def demo(q):
 def settings(q):
     color = q.get("color", "").lstrip("#")
     return {**config.DEFAULTS,
-            **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide") if k in q},
+            **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide", "excited") if k in q},
             "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""}
 
 def build(query, fetch=github.fetch_events):

@@ -20,11 +20,9 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 @lru_cache(maxsize=None)
 def art(path):
-    """Shapes of a pixel drawing from assets/, without its outer <svg> tag."""
     return (ASSETS / f"{path}.svg").read_text(encoding="utf-8").split(">", 1)[1].rsplit("</svg>", 1)[0]
 
 def stamp(path, x, y, scale, attrs=""):
-    """Lay one SVG drawing over the card."""
     return f'<g transform="translate({x} {y}) scale({scale})"><g{attrs}>{art(path)}</g></g>'
 
 def effects(mood):
@@ -51,7 +49,8 @@ def sprite(state, cfg):
         color, rows = SPECIES[cfg["species"]]
     color = cfg.get("color") or color
     grid = [list(r) for r in (EGG if stage == "egg" else rows)]
-    if stage != "egg" and cfg["face"] == "on":
+    own_face = cfg["species"] == "custom" and mood == "excited" and cfg["face"] == "on" and stage != "egg"
+    if stage != "egg" and cfg["face"] == "on" and not own_face:
         for part in FACES[mood]:
             for y, xs in part:
                 for x in xs:
@@ -63,7 +62,9 @@ def sprite(state, cfg):
                   for y, row in enumerate(grid) for x, c in enumerate(row) if c != ".")
     if stage == "egg":
         return out
-    if cfg["face"] == "on" and mood != "sleep":
+    if own_face:
+        out += stamp(f'faces/{cfg["excited"]}', left, top, size)
+    elif cfg["face"] == "on" and mood != "sleep":
         out += '<g class="lid">' + "".join(
             f'<rect x="{left + x * size}" y="{top + y * size}" width="{size}" height="{size}" fill="{color}"/>'
             for y, xs in FACES[mood][0] if y == 4 for x in xs) + "</g>"
@@ -73,7 +74,6 @@ def sprite(state, cfg):
     return out + accessory(wear, left, top, size)
 
 def accessory(wear, left, top, size):
-    # every accessory is a drawing on the pet's own pixel grid: assets/accessories/<name>.svg
     return "" if wear == "none" else stamp(f"accessories/{wear}", left, top, size)
 
 def season(now):
@@ -87,7 +87,6 @@ def season(now):
     return out
 
 def frame(width, bg, line):
-    """Card background with stepped pixel corners."""
     w = width
     return (f'<path shape-rendering="crispEdges" fill="{bg}" stroke="{line}" stroke-width="2" '
             f'd="M9 1H{w - 9}V5H{w - 5}V9H{w - 1}V171H{w - 5}V175H{w - 9}V179H9V175H5V171H1V9H5V5H9z"/>')
