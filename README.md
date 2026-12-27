@@ -12,23 +12,27 @@
 
 </div>
 
-## Quick start
+![Quick start](docs/quick-start.svg)
+
 No fork, no token, no setup. Paste this into your profile README and change the username:
 
 ```markdown
 ![pixel-pet](https://7petpixel.vercel.app/api/pet?user=YOUR_USERNAME&species=fox&theme=neon&name=Byte)
 ```
 
-## How it works
+![How it works](docs/how-it-works.svg)
+
 ![how it works](docs/how-it-works.svg)
 
-## Features
+![Features](docs/features.svg)
+
 - 20 species, 6 themes, 11 accessories
 - 6 animated moods driven by your last 7 days
 - XP, levels, evolution, day streaks and achievements
 - compact mode with `stats=off`
 
-## Parameters
+![Parameters](docs/parameters.svg)
+
 | Parameter | Values | Default |
 |---|---|---|
 | `user` | GitHub username (required) | |
@@ -39,21 +43,16 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 | `name` | up to 16 characters | Byte |
 | `color` | hex without #, e.g. ff8800 | species color |
 
-## Pets
-<div align="center">
+![Pets](docs/pets.svg)
 
-### Cat
+![all pets, changing every 2 seconds](docs/slideshow.svg)
 
-![cat](examples/pet-cat.svg)
+![Accessories](docs/accessories.svg)
 
-[◀ dragon](pets/dragon.md) &nbsp; **1 / 20** &nbsp; [dog ▶](pets/dog.md)
-
-</div>
-
-## Accessories
 ![accessories](docs/accessories.svg)
 
-## Moods
+![Moods](docs/moods.svg)
+
 Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ sad, 0 sleeping.
 
 | excited | happy | ok |
@@ -64,7 +63,8 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 |---|---|---|
 | ![bored](examples/mood-bored.svg) | ![sad](examples/mood-sad.svg) | ![sleep](examples/mood-sleep.svg) |
 
-## Growth
+![Growth](docs/growth.svg)
+
 | Stage | Level | Look |
 |---|---|---|
 | Egg | 1 | waiting to hatch |
@@ -76,14 +76,16 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 
 **Achievements:** 🐣 level 2 · 🔥 7-day streak · ☄️ 30-day streak · 💎 1000 XP · 🚀 first release
 
-## FAQ
+![FAQ](docs/faq.svg)
+
 **Why did my level drop?** XP is based on up to 300 recent public events. Nothing is stored.
 
 **Why is the image outdated?** Responses are cached for up to an hour, and GitHub caches images too.
 
 **Are private contributions counted?** No, only public events.
 
-## Project layout
+![Project layout](docs/project-layout.svg)
+
 ```
 api/pet.py        HTTP endpoint
 pixelpet/         game logic, sprites, SVG renderer
@@ -92,11 +94,13 @@ assets/           builder styles and script
 tests/            unit tests
 ```
 
-## Development
+![Development](docs/development.svg)
+
 ```bash
 python -m unittest discover
 python -m pixelpet
 ```
 
-## License
+![License](docs/license.svg)
+
 [MIT](LICENSE)

@@ -1,4 +1,5 @@
 from html import escape
+from .font import pixel_text
 from .sprites import SPECIES, EGG, FACES
 
 THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#24292f", "#d0d7de"),
@@ -83,16 +84,16 @@ def render(state, cfg):
     bar = max(0, min(240, round(240 * (state["xp"] - low) / (high - low))))
     badges = " ".join(ICONS[a] for a in state["achievements"] if a in ICONS)
     width = 480 if cfg["stats"] == "on" else 190
-    panel = f'''<text class="n" x="200" y="38">{escape(str(cfg["name"]))}</text>
-<text x="200" y="60">{t[state["mood"]]}</text>
-<text x="200" y="86">{t["level"]} {level} · XP {state["xp"]}/{high}</text>
-<rect x="200" y="94" width="240" height="8" fill="{line}"/>
-<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>
-<text x="200" y="124">{t["streak"]}: {state["streak"]}</text>
-<text x="200" y="144">{t["week"]}: {state["week"]}</text>
-<text x="200" y="167">{badges}</text>
-'''
+    name = str(cfg["name"])
+    lines = [(60, t[state["mood"]]), (86, f'{t["level"]} {level} · XP {state["xp"]}/{high}'),
+             (124, f'{t["streak"]}: {state["streak"]}'), (144, f'{t["week"]}: {state["week"]}')]
+    panel = (pixel_text(200, 38, name, 3 if len(name) <= 14 else 2, fg)
+             + "".join(pixel_text(200, y, text, 2, fg) for y, text in lines)
+             + f'<rect x="200" y="94" width="240" height="8" fill="{line}"/>'
+             + f'<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>'
+             + f'<text x="200" y="167">{badges}</text>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="180" viewBox="0 0 {width} 180">
+<title>{escape(str(cfg["name"]))}</title>
 <style>text{{font:13px monospace;fill:{fg}}}.n{{font-size:20px;font-weight:bold}}
 .pet{{animation:move {speed}s ease-in-out infinite}}.fx{{animation:blink 1.6s infinite}}
 @keyframes move{{50%{{transform:{move}}}}}@keyframes blink{{50%{{opacity:.25}}}}</style>

@@ -1,8 +1,11 @@
 import os
 from . import config, game
+from .font import pixel_text
 from .render import sprite, accessory, render
 from .sprites import SPECIES
 
+HEADINGS = ["Quick start", "How it works", "Features", "Parameters", "Pets", "Accessories",
+            "Moods", "Growth", "FAQ", "Project layout", "Development", "License"]
 WEAR = ["bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"]
 SITE = "https://7petpixel.vercel.app/"
 
@@ -11,34 +14,41 @@ def pet(species, x, y, wear="none", mood="happy", scale=1.0):
     body = sprite(state, dict(config.DEFAULTS, species=species, accessory=wear))
     return f'<g transform="translate({x} {y}) scale({scale})" shape-rendering="crispEdges">{body}</g>'
 
-def label(x, y, text, size=16, color="#fff7e0"):
-    return f'<text x="{x}" y="{y}" text-anchor="middle" font-family="monospace" font-size="{size}" font-weight="bold" fill="{color}">{text}</text>'
+def label(x, y, text, size=2, color="#fff7e0"):
+    return pixel_text(x, y, text, size, color, center=True)
+
+def title(x, y, text, size):
+    return (pixel_text(x + size // 2, y + size // 2, text, size, "#1b1430", True, True)
+            + pixel_text(x, y, text, size, "#ffd23f", True, True))
 
 def canvas(name, height, body):
     with open(f"docs/{name}.svg", "w", encoding="utf-8") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}" viewBox="0 0 900 {height}">'
-                f'<rect width="900" height="{height}" rx="20" fill="#241b3a"/>{body}</svg>')
+                f'<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2" fill="#fff" opacity=".07"/></pattern></defs>'
+                f'<rect width="900" height="{height}" rx="20" fill="#241b3a"/><rect width="900" height="{height}" rx="20" fill="url(#d)"/>{body}</svg>')
 
 def build():
     os.makedirs("docs", exist_ok=True)
-    os.makedirs("pets", exist_ok=True)
+    slideshow()
+    for heading in HEADINGS:
+        canvas(heading.lower().replace(" ", "-"), 64, pixel_text(24, 46, heading, 4, "#ffd23f"))
     parade = "".join(pet(s, 20 + i * 145, 125) for i, s in enumerate(["cat", "fox", "panda", "unicorn", "lion", "alien"]))
-    canvas("banner", 300, label(450, 80, "pixel-pet", 64, "#ffd23f")
-           + label(450, 115, "A companion that lives on your GitHub activity", 20) + parade)
+    canvas("banner", 300, title(450, 80, "pixel-pet", 9)
+           + label(450, 130, "A companion that lives on your GitHub activity") + parade)
     canvas("accessories", 540, "".join(
         pet("cat", i % 4 * 225 + 18, i // 4 * 175, w) + label(i % 4 * 225 + 113, i // 4 * 175 + 172, w)
         for i, w in enumerate(WEAR)))
     steps = [("1. You code", "push, review, release"), ("2. We count", "public events only"), ("3. Pet reacts", "mood, XP, level")]
     canvas("how-it-works", 130, "".join(
         f'<rect x="{25 + i * 295}" y="25" width="260" height="80" rx="12" fill="#30254d"/>'
-        + label(155 + i * 295, 58, a, 18, "#ffd23f") + label(155 + i * 295, 86, b, 14)
+        + label(155 + i * 295, 60, a, 2, "#ffd23f") + label(155 + i * 295, 88, b, 1)
         for i, (a, b) in enumerate(steps)))
+def slideshow():
     names = list(SPECIES)
-    for i, name in enumerate(names):
-        with open(f"pets/{name}.md", "w", encoding="utf-8") as f:
-            f.write(f'<div align="center">\n\n{carousel(names, i, "", "../examples/")}\n\n[Back to README](../README.md) · [Use this pet]({SITE}#species={name})\n\n</div>\n')
-
-def carousel(names, i, pages, images):
-    name, prev, nxt = names[i], names[i - 1], names[(i + 1) % len(names)]
-    return (f"### {name.title()}\n\n![{name}]({images}pet-{name}.svg)\n\n"
-            f"[◀ {prev}]({pages}{prev}.md) &nbsp; **{i + 1} / {len(names)}** &nbsp; [{nxt} ▶]({pages}{nxt}.md)")
+    total = 2 * len(names)
+    frames = "".join(
+        f'<g class="f" style="animation-delay:{2 * i}s">{pet(name, 355, 20, scale=1.0)}{label(450, 200, name, 4, "#ffd23f")}</g>'
+        for i, name in enumerate(names))
+    style = (f"<style>.f{{opacity:0;animation:s {total}s step-end infinite}}"
+             f"@keyframes s{{0%{{opacity:1}}{100 / len(names)}%{{opacity:0}}}}</style>")
+    canvas("slideshow", 230, style + frames)

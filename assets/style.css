@@ -1,6 +1,6 @@
 :root{--night:#241b3a;--panel:#30254d;--shell:#ffd23f;--ink:#1b1430;--paper:#fff7e0;--pink:#ff5c8a}
 *{box-sizing:border-box;margin:0}
-body{font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--paper);padding:32px 20px;
+body{font:17px/1.5 "Pixelify Sans",monospace;color:var(--paper);padding:32px 20px;
   background:var(--night) radial-gradient(#ffffff12 2px,transparent 2px) 0 0/24px 24px}
 header,main,footer{max-width:1080px;margin:0 auto}
 h1{font:700 clamp(44px,8vw,80px)/1 "Pixelify Sans",monospace;color:var(--shell);text-shadow:5px 5px 0 var(--ink)}
@@ -14,7 +14,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;mar
 .screen img{max-width:100%;height:auto}
 .screen img[hidden]{display:none}
 .buttons{display:flex;gap:16px;justify-content:center;margin:18px 0}
-button{font:800 15px Nunito,sans-serif;cursor:pointer;border:3px solid var(--ink);border-radius:999px;
+button{font:700 15px "Pixelify Sans",monospace;cursor:pointer;border:3px solid var(--ink);border-radius:999px;
   padding:8px 18px;background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--ink)}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 button:disabled{opacity:.5;cursor:default}
@@ -22,7 +22,7 @@ button:disabled{opacity:.5;cursor:default}
 .output{display:grid;gap:12px;padding:0 12px 24px}
 .tabs{display:flex;gap:8px;justify-content:center}
 .tabs button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);color:var(--shell)}
-textarea{width:100%;resize:vertical;font:13px/1.4 ui-monospace,monospace;background:var(--paper);
+textarea{width:100%;resize:vertical;font:14px/1.4 "Pixelify Sans",monospace;background:var(--paper);
   border:3px solid var(--ink);border-radius:12px;padding:10px;color:var(--ink)}
 .controls{display:grid;gap:22px;background:var(--panel);border-radius:24px;padding:24px}
 fieldset{border:0;padding:0;min-width:0}
