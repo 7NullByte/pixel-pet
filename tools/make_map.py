@@ -164,21 +164,6 @@ def stall(x, color):
 
 stall(88, "#d65f4c"); stall(136, "#3f9c9a")
 
-def farm():
-    d.rounded_rectangle((492, 310, 640, 408), 6, fill="#8a5a3b", outline=OUT)
-    for y in range(326, 405, 18):
-        d.line((498, y + 5, 634, y + 5), fill="#6d432c", width=4)
-        for x in range(508, 634, 18):
-            for ox in (-4, 4, 0):
-                blob(x + ox, y - abs(ox) // 2, 4, 4, "#4f9e48", "#2f6b3c")
-            blob(x, y + 2, 2, 2, pick(["#ff8c3a", "#e5484d", "#ffd766"]))
-    for y in (308, 412):
-        d.line((488, y - 5, 644, y - 5), fill="#c9935c", width=3)
-        for x in range(488, 645, 26):
-            d.rectangle((x - 2, y - 11, x + 2, y + 2), fill="#d29a60", outline=OUT)
-
-objects.append((300, farm))
-
 def fountain():
     shadow(404, 248, 50, 30)
     blob(400, 236, 45, 30, "#8f93a8", OUT); blob(400, 230, 45, 28, "#cfd3dd", OUT)
