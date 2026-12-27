@@ -12,7 +12,7 @@
 
 </div>
 
-![Quick start](docs/quick-start.svg)
+![Quick start](docs/title-quick-start.svg)
 
 No fork, no token, no setup. Paste this into your profile README and change the username:
 
@@ -20,11 +20,11 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 ![pixel-pet](https://7petpixel.vercel.app/api/pet?user=YOUR_USERNAME&species=fox&theme=neon&name=Byte)
 ```
 
-![How it works](docs/how-it-works.svg)
+![How it works](docs/title-how-it-works.svg)
 
 ![how it works](docs/how-it-works.svg)
 
-![Features](docs/features.svg)
+![Features](docs/title-features.svg)
 
 - 20 species, 6 themes, 11 accessories
 - 6 animated moods driven by your last 7 days
@@ -32,7 +32,7 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 - draw your own pet pixel by pixel in the builder
 - compact mode with `stats=off`
 
-![Parameters](docs/parameters.svg)
+![Parameters](docs/title-parameters.svg)
 
 | Parameter | Values | Default |
 |---|---|---|
@@ -46,15 +46,15 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 | `face` | on, off (animated face on custom pets) | on |
 | `color` | hex without #, e.g. ff8800 | species color |
 
-![Pets](docs/pets.svg)
+![Pets](docs/title-pets.svg)
 
 ![all pets, changing every 2 seconds](docs/slideshow.svg)
 
-![Accessories](docs/accessories.svg)
+![Accessories](docs/title-accessories.svg)
 
 ![accessories](docs/accessories.svg)
 
-![Moods](docs/moods.svg)
+![Moods](docs/title-moods.svg)
 
 Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ sad, 0 sleeping.
 
@@ -66,7 +66,7 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 |---|---|---|
 | ![bored](examples/mood-bored.svg) | ![sad](examples/mood-sad.svg) | ![sleep](examples/mood-sleep.svg) |
 
-![Growth](docs/growth.svg)
+![Growth](docs/title-growth.svg)
 
 | Stage | Level | Look |
 |---|---|---|
@@ -79,7 +79,7 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 
 **Achievements:** 🐣 level 2 · 🔥 7-day streak · ☄️ 30-day streak · 💎 1000 XP · 🚀 first release
 
-![FAQ](docs/faq.svg)
+![FAQ](docs/title-faq.svg)
 
 **Why did my level drop?** XP is based on up to 300 recent public events. Nothing is stored.
 
@@ -87,7 +87,7 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 
 **Are private contributions counted?** No, only public events.
 
-![Project layout](docs/project-layout.svg)
+![Project layout](docs/title-project-layout.svg)
 
 ```
 api/pet.py        HTTP endpoint
@@ -97,13 +97,13 @@ assets/           builder styles and script
 tests/            unit tests
 ```
 
-![Development](docs/development.svg)
+![Development](docs/title-development.svg)
 
 ```bash
 python -m unittest discover
 python -m pixelpet
 ```
 
-![License](docs/license.svg)
+![License](docs/title-license.svg)
 
 [MIT](LICENSE)

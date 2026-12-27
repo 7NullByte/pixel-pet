@@ -38,7 +38,7 @@ def build():
     os.makedirs("docs", exist_ok=True)
     slideshow()
     for heading in HEADINGS:
-        canvas(heading.lower().replace(" ", "-"), 64, pixel_text(24, 46, heading, 4, "#ffd23f"))
+        canvas("title-" + heading.lower().replace(" ", "-"), 64, pixel_text(24, 46, heading, 4, "#ffd23f"))
     parade = "".join(pet(s, 20 + i * 145, 125) for i, s in enumerate(["cat", "fox", "panda", "unicorn", "lion", "alien"]))
     canvas("banner", 300, title(450, 80, "pixel-pet", 9)
            + label(450, 130, "A companion that lives on your GitHub activity") + parade)
