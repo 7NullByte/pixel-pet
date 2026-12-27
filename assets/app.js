@@ -4,9 +4,9 @@ const OPTIONS = {
   theme: ["dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro"],
   accessory: ["auto", "none", "bow", "crown", "glasses", "tophat",
     "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch"],
-  lang: ["en", "pl"],
 };
-const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on", hide: "", vs: "", lang: uiLang };
+const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on", hide: "", vs: "" };
+const LABELS = { tophat: "top hat", partyhat: "party hat", ok: "calm", sleep: "sleeping" };
 const STORAGE = "pixel-pet";
 const view = { stage: "", mood: "happy" }; // preview only, never part of the code
 const $ = (id) => document.getElementById(id);
@@ -40,8 +40,7 @@ function buildUrl() {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(state)) {
     if (state.species !== "custom" && (key === "pet" || key === "face")) continue;
-    const standard = key === "lang" ? "en" : DEFAULTS[key]; // the server default is English
-    if (value && (key === "user" || key === "species" || value !== standard)) params.set(key, value);
+    if (value && (key === "user" || key === "species" || value !== DEFAULTS[key])) params.set(key, value);
   }
   return `${location.origin}/api/pet?${params}`;
 }
@@ -99,12 +98,12 @@ function refresh(delay = 150) {
   if (state.user && !validUser() && !view.stage) {
     img.hidden = true;
     img.removeAttribute("src");
-    $("status").textContent = t("Usernames use only letters, numbers and hyphens.");
+    $("status").textContent = "Usernames use only letters, numbers and hyphens.";
     return;
   }
   // keep the old pet on screen, dimmed, until the new one arrives
   img.classList.add("loading");
-  if (img.hidden) $("status").textContent = t("Loading your pet…");
+  if (img.hidden) $("status").textContent = "Loading your pet…";
   timer = setTimeout(() => {
     const url = previewUrl();
     if (img.getAttribute("src") === url && img.complete && img.naturalWidth) img.classList.remove("loading");
@@ -129,10 +128,7 @@ for (const [key, values] of Object.entries(OPTIONS)) {
     button.type = "button";
     button.dataset.value = value;
     if (key === "species") button.insertAdjacentHTML("beforeend", thumbnail(value));
-    const label = document.createElement("span");
-    if (key === "lang") label.textContent = value === "pl" ? "Polski" : "English";
-    else { label.dataset.i18n = value; label.textContent = t(value); }
-    button.append(label);
+    button.append(LABELS[value] || value);
     button.addEventListener("click", () => set(key, value));
     $(key).append(button);
   }
@@ -146,7 +142,7 @@ $("preview").addEventListener("load", () => {
 $("preview").addEventListener("error", () => {
   $("preview").hidden = true;
   $("retry").hidden = false;
-  $("status").textContent = t("Couldn't load the pet. Check the username or try again in a few minutes.");
+  $("status").textContent = "Couldn't load the pet. Check the username or try again in a few minutes.";
 });
 $("retry").addEventListener("click", () => { $("preview").removeAttribute("src"); refresh(0); });
 $("demo").addEventListener("click", () => set("user", "octocat"));
@@ -155,7 +151,7 @@ $("name").addEventListener("input", (e) => set("name", e.target.value));
 $("color").addEventListener("input", (e) => set("color", e.target.value.slice(1)));
 $("defaultColor").addEventListener("click", () => set("color", ""));
 $("stats").addEventListener("change", (e) => set("stats", e.target.checked ? "on" : "off"));
-$("reset").addEventListener("click", () => { Object.assign(state, DEFAULTS, { user: state.user, lang: state.lang }); view.stage = ""; $("stage").value = ""; refresh(); });
+$("reset").addEventListener("click", () => { Object.assign(state, DEFAULTS, { user: state.user }); view.stage = ""; $("stage").value = ""; refresh(); });
 $("face").addEventListener("change", (e) => set("face", e.target.checked ? "on" : "off"));
 for (const tab of $("tabs").children) {
   tab.addEventListener("click", () => {
@@ -166,7 +162,7 @@ for (const tab of $("tabs").children) {
   });
 }
 $("random").addEventListener("click", () => {
-  for (const [key, values] of Object.entries(OPTIONS)) if (key !== "lang") state[key] = values[Math.floor(Math.random() * values.length)];
+  for (const [key, values] of Object.entries(OPTIONS)) state[key] = values[Math.floor(Math.random() * values.length)];
   refresh();
 });
 for (const tab of $("formats").children) {
@@ -179,12 +175,12 @@ for (const tab of $("formats").children) {
 $("copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("code").value);
-    $("copy").textContent = t("Copied ✓");
+    $("copy").textContent = "Copied ✓";
   } catch {
     $("code").select();
-    $("copy").textContent = t("Press Ctrl+C");
+    $("copy").textContent = "Press Ctrl+C";
   }
-  setTimeout(() => { $("copy").textContent = t("Copy code"); }, 1500);
+  setTimeout(() => { $("copy").textContent = "Copy code"; }, 1500);
 });
 
 // extra options: auto pet, battle, visibility
@@ -192,9 +188,9 @@ $("copy").addEventListener("click", async () => {
   const names = ["name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season"];
   const box = document.createElement("div");
   box.className = "extras";
-  box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> <span data-i18n="Pet from my top language">Pet from my top language</span></label>'
-    + '<label><span data-i18n="Battle with">Battle with</span><input id="vs" maxlength="39" placeholder="their username" data-i18n-placeholder="their username"></label><details><summary data-i18n="Choose what the card shows">Choose what the card shows</summary><div>'
-    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> <span data-i18n="${n}">${n}</span></label>`).join("") + "</div></details>";
+  box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> <span>Pet from my top language</span></label>'
+    + '<label><span>Battle with</span><input id="vs" maxlength="39" placeholder="their username"></label><details><summary>Choose what the card shows</summary><div>'
+    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> <span>${n}</span></label>`).join("") + "</div></details>";
   $("stats").closest("label").after(box);
   box.addEventListener("change", () => {
     if ($("auto").checked) state.species = "auto";
@@ -207,9 +203,7 @@ $("copy").addEventListener("click", async () => {
 
 for (const [id, values] of [["stage", ["", "egg", "baby", "adult", "legend"]], ["mood", ["excited", "happy", "ok", "bored", "sad", "sleep"]]]) {
   for (const value of values) {
-    const option = new Option(value, value);
-    option.dataset.i18n = value || "My real pet";
-    $(id).add(option);
+    $(id).add(new Option(LABELS[value] || value || "My real pet", value));
   }
   $(id).value = view[id];
   $(id).addEventListener("change", (e) => { view[id] = e.target.value; refresh(0); });
@@ -225,24 +219,10 @@ $("download").addEventListener("click", async () => {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   } catch {
-    $("status").textContent = t("Couldn't load the pet. Check the username or try again in a few minutes.");
+    $("status").textContent = "Couldn't load the pet. Check the username or try again in a few minutes.";
   }
 });
 
-function setUiText() {
-  translate();
-  $("ui").textContent = uiLang === "pl" ? "EN" : "PL";
-  $("ui").setAttribute("aria-label", uiLang === "pl" ? "Switch to English" : "Przełącz na polski");
-}
-$("ui").addEventListener("click", () => {
-  const followed = state.lang === uiLang;
-  uiLang = uiLang === "pl" ? "en" : "pl";
-  DEFAULTS.lang = uiLang;
-  if (followed) state.lang = uiLang;
-  try { localStorage.setItem("pixel-pet-ui", uiLang); } catch {}
-  setUiText();
-  refresh(0);
-});
 addEventListener("hashchange", () => { if (location.hash) { load(); refresh(); } });
 
 load();
@@ -250,9 +230,7 @@ const editor = createEditor(/^[.xodw]{140}$/.test(state.pet) ? state.pet : SPRIT
   if (state.species === "custom") set("pet", code);
 });
 for (const name of Object.keys(SPRITES)) {
-  const option = new Option(name, name);
-  option.dataset.i18n = name;
-  $("template").add(option);
+  $("template").add(new Option(name, name));
 }
 $("template").addEventListener("change", (e) => {
   if (e.target.value) editor.load(SPRITES[e.target.value]);
@@ -262,5 +240,4 @@ $("use").addEventListener("click", () => {
   state.species = "custom";
   set("pet", editor.code());
 });
-setUiText();
 refresh();

@@ -63,7 +63,7 @@ def demo(q):
 def settings(q):
     color = q.get("color", "").lstrip("#")
     return {**config.DEFAULTS,
-            **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide", "lang") if k in q},
+            **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide") if k in q},
             "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""}
 
 def build(query, fetch=github.fetch_events):

@@ -50,7 +50,6 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--pink
 details>div{margin-top:8px;text-transform:capitalize}
 .pick{flex:1;min-width:130px}
 .pick select{display:block;width:100%;margin-top:4px}
-#ui{flex:none}
 summary{cursor:pointer;padding:8px 0;font-weight:700}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (min-width:821px) and (min-height:900px){.side{position:sticky;top:20px}}

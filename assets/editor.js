@@ -40,7 +40,7 @@ function createEditor(initial, onChange) {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("aria-pressed", key === brush);
-    button.innerHTML = `<span class="swatch" style="background:${color}"></span><span data-i18n="${label}">${label}</span>`;
+    button.innerHTML = `<span class="swatch" style="background:${color}"></span>${label}`;
     button.addEventListener("click", () => {
       brush = key;
       for (const other of button.parentElement.children) other.setAttribute("aria-pressed", other === button);

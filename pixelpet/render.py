@@ -12,15 +12,8 @@ THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#2429
 MOODS = {"excited": ("#ff6ac1", 0.4, "translateY(-14px)"), "happy": ("#7ee787", 0.7, "translateY(-8px)"),
          "ok": ("#79c0ff", 1.5, "translateY(-4px)"), "bored": ("#d2a8ff", 3.0, "translateX(9px)"),
          "sad": ("#6e9bd1", 2.5, "translateY(3px)"), "sleep": ("#8b949e", 3.5, "translateY(2px)")}
-TEXT = {
-    "en": {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad", "sleep": "sleeping",
-           "level": "Level", "streak": "Day streak", "week": "7-day activity", "next": "next",
-           "g_streak7": "7-day streak", "g_xp1000": "1000 XP", "g_streak30": "30-day streak",
-           "g_legend": "level 10", "g_streak100": "100-day streak"},
-    "pl": {"excited": "zachwycony!", "happy": "szczęśliwy", "ok": "spokojny", "bored": "znudzony", "sad": "smutny",
-           "sleep": "śpi", "level": "Poz.", "streak": "Seria dni", "week": "Aktywność 7 dni", "next": "cel",
-           "g_streak7": "seria 7 dni", "g_xp1000": "1000 XP", "g_streak30": "seria 30 dni",
-           "g_legend": "poziom 10", "g_streak100": "seria 100 dni"}}
+TEXT = {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad",
+        "sleep": "sleeping", "level": "Level", "streak": "Day streak", "week": "7-day activity"}
 ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀", "night": "🦉", "weekend": "🏖️", "explorer": "🧭",
          "reviewer": "🔍", "builder": "🔀", "legend": "👑", "streak100": "🏆"}
 HEART = "M0 4q0-5 5-5t5 4q0-4 5-4t5 5q0 5-10 12Q0 9 0 4z"
@@ -114,18 +107,19 @@ def season(now):
         out += '<text x="162" y="24" style="font-size:16px">🌙</text>'
     return out
 
-def next_goal(state, t):
-    for key, field, goal in (("streak7", "streak", 7), ("xp1000", "xp", 1000), ("streak30", "streak", 30),
-                             ("legend", "level", 10), ("streak100", "streak", 100)):
+def next_goal(state):
+    for key, field, goal, label in (("streak7", "streak", 7, "7-day streak"), ("xp1000", "xp", 1000, "1000 XP"),
+                                    ("streak30", "streak", 30, "30-day streak"), ("legend", "level", 10, "level 10"),
+                                    ("streak100", "streak", 100, "100-day streak")):
         if key not in state["achievements"]:
-            return f'{t["next"]}: {t["g_" + key]} {min(99, 100 * state[field] // goal)}%'
+            return f"next: {label} {min(99, 100 * state[field] // goal)}%"
     return ""
 
 def render(state, cfg, now=None):
     now = now or datetime.now(timezone.utc)
     hide = set(cfg.get("hide", "").split(","))
     bg, fg, line = THEMES[cfg["theme"]]
-    t, (accent, speed, move) = TEXT[cfg.get("lang", "en")], MOODS[state["mood"]]
+    t, (accent, speed, move) = TEXT, MOODS[state["mood"]]
     level = state["level"]
     low, high = 50 * (level - 1) ** 2, 50 * level ** 2
     bar = max(0, min(240, round(240 * (state["xp"] - low) / (high - low))))
@@ -145,7 +139,7 @@ def render(state, cfg, now=None):
     if "achievements" not in hide:
         panel += "".join(f'<text x="{200 + i % 6 * 20}" y="{160 + i // 6 * 15}">{b}</text>' for i, b in enumerate(badges))
     if "progress" not in hide:
-        panel += pixel_text(340, 166, next_goal(state, t), 1, fg)
+        panel += pixel_text(340, 166, next_goal(state), 1, fg)
     extras = ("" if "effects" in hide else effects(state["mood"])) + ("" if "season" in hide else season(now))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width * 2}" height="360" viewBox="0 0 {width} 180">
 <title>{escape(str(cfg["name"]))}</title>

@@ -33,7 +33,6 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 ## Features
 
 - 26 species, 9 themes, 15 accessories
-- card in English or Polish (`lang=pl`)
 - evolution and mood preview in the builder, SVG download
 - 6 animated moods driven by your last 7 days
 - XP, levels, evolution, day streaks and achievements
@@ -55,7 +54,6 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 
 | Parameter | Values | Default |
 |---|---|---|
-| `lang` | en, pl (language of the card) | en |
 | `demo` | egg, baby, adult, legend: sample card marked DEMO, no username needed | |
 | `mood` | excited, happy, ok, bored, sad, sleep (only with `demo`) | happy |
 | `stats` | on, off | on |
