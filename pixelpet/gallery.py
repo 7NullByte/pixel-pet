@@ -27,6 +27,11 @@ def canvas(name, height, body):
                 f'<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2" fill="#fff" opacity=".07"/></pattern></defs>'
                 f'<rect width="900" height="{height}" rx="20" fill="#241b3a"/><rect width="900" height="{height}" rx="20" fill="url(#d)"/>{body}</svg>')
 
+def logo(x, y, scale):
+    with open("assets/logo.svg", encoding="utf-8") as f:
+        inner = f.read().split(">", 1)[1].rsplit("</svg>", 1)[0]
+    return f'<g transform="translate({x} {y}) scale({scale})">{inner}</g>'
+
 def export_sprites():
     data = {name: "".join(rows).replace("#", "x") for name, (_, rows) in SPECIES.items()}
     colors = {name: color for name, (color, _) in SPECIES.items()}
@@ -40,7 +45,7 @@ def build():
     for heading in HEADINGS:
         canvas("title-" + heading.lower().replace(" ", "-"), 64, pixel_text(24, 46, heading, 4, "#ffd23f"))
     parade = "".join(pet(s, -7 + i * 145, 125) for i, s in enumerate(["cat", "fox", "panda", "unicorn", "lion", "alien"]))
-    canvas("banner", 300, title(450, 80, "pixel-pet", 9)
+    canvas("banner", 300, logo(144, 10, 6) + title(520, 76, "pixel-pet", 9)
            + label(450, 130, "A companion that lives on your GitHub activity") + parade)
     canvas("accessories", 540, "".join(
         pet("cat", i % 4 * 225 + 18 + 112 * (i // 4 == 2), i // 4 * 175, w) + label(i % 4 * 225 + 113 + 112 * (i // 4 == 2), i // 4 * 175 + 172, w)

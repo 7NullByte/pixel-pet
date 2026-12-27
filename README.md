@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="pixel-pet logo" width="96">
-
 ![pixel-pet](docs/banner.svg)
 
 <img src="examples/stage-legend.svg" alt="Example pet card" width="380">
