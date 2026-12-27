@@ -37,3 +37,7 @@ input[type=color]{width:60px;height:40px;padding:2px}
 .swatch{display:inline-block;width:14px;height:14px;margin-right:6px;border:2px solid var(--shell);vertical-align:-2px}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media (max-width:820px){body{height:auto}main{display:flex;flex-direction:column}.screen{flex:none;height:180px}.pets{grid-template-columns:repeat(4,1fr)}}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.extras>:not([data-hide]):not(.check),.extras>h2,.extras>label:first-child{grid-column:1/-1}
+.extras .check{justify-content:flex-start;text-transform:capitalize}
+.extras>label:first-child{justify-content:center;text-transform:none}

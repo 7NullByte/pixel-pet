@@ -132,6 +132,24 @@ $("copy").addEventListener("click", async () => {
   setTimeout(() => { $("copy").textContent = "Copy code"; }, 1500);
 });
 
+// extra options: auto pet, battle, visibility
+(() => {
+  const names = ["name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season"];
+  const box = document.createElement("div");
+  box.className = "extras";
+  box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> Pet from my top language</label>'
+    + '<label>Battle with<input id="vs" maxlength="39" placeholder="username"></label><h2>Show</h2>'
+    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> ${n}</label>`).join("");
+  $("stats").closest("label").after(box);
+  box.addEventListener("change", () => {
+    if ($("auto").checked) state.species = "auto";
+    else if (state.species === "auto") state.species = "cat";
+    state.vs = $("vs").value.trim();
+    state.hide = [...box.querySelectorAll("[data-hide]")].filter((i) => !i.checked).map((i) => i.dataset.hide).join(",");
+    refresh();
+  });
+})();
+
 load();
 const editor = createEditor(/^[.xodw]{140}$/.test(state.pet) ? state.pet : SPRITES.cat, (code) => {
   if (state.species === "custom") set("pet", code);
@@ -146,21 +164,3 @@ $("use").addEventListener("click", () => {
   set("pet", editor.code());
 });
 refresh();
-
-// extra options: auto pet, battle, visibility
-(() => {
-  const names = ["name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season"];
-  const box = document.createElement("div");
-  box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> Pet from my top language</label>'
-    + '<label>Battle with<input id="vs" maxlength="39" placeholder="username"></label><h2>Show</h2>'
-    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> ${n}</label>`).join("");
-  $("stats").closest("label").after(box);
-  box.addEventListener("change", () => {
-    if ($("auto").checked) state.species = "auto";
-    else if (state.species === "auto") state.species = "cat";
-    state.vs = $("vs").value.trim();
-    state.hide = [...box.querySelectorAll("[data-hide]")].filter((i) => !i.checked).map((i) => i.dataset.hide).join(",");
-    refresh();
-  });
-  sync();
-})();

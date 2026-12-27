@@ -39,16 +39,16 @@ def build():
     slideshow()
     for heading in HEADINGS:
         canvas("title-" + heading.lower().replace(" ", "-"), 64, pixel_text(24, 46, heading, 4, "#ffd23f"))
-    parade = "".join(pet(s, 20 + i * 145, 125) for i, s in enumerate(["cat", "fox", "panda", "unicorn", "lion", "alien"]))
+    parade = "".join(pet(s, -7 + i * 145, 125) for i, s in enumerate(["cat", "fox", "panda", "unicorn", "lion", "alien"]))
     canvas("banner", 300, title(450, 80, "pixel-pet", 9)
            + label(450, 130, "A companion that lives on your GitHub activity") + parade)
     canvas("accessories", 540, "".join(
-        pet("cat", i % 4 * 225 + 18, i // 4 * 175, w) + label(i % 4 * 225 + 113, i // 4 * 175 + 172, w)
+        pet("cat", i % 4 * 225 + 18 + 112 * (i // 4 == 2), i // 4 * 175, w) + label(i % 4 * 225 + 113 + 112 * (i // 4 == 2), i // 4 * 175 + 172, w)
         for i, w in enumerate(WEAR)))
     steps = [("1. You code", "push, review, release"), ("2. We count", "public events only"), ("3. Pet reacts", "mood, XP, level")]
     canvas("how-it-works", 130, "".join(
         f'<rect x="{25 + i * 295}" y="25" width="260" height="80" rx="12" fill="#30254d"/>'
-        + label(155 + i * 295, 60, a, 2, "#ffd23f") + label(155 + i * 295, 88, b, 1)
+        + label(155 + i * 295, 60, a, 2, "#ffd23f") + label(155 + i * 295, 88, b, 2)
         for i, (a, b) in enumerate(steps)))
 def slideshow():
     names = list(SPECIES)

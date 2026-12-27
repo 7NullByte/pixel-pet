@@ -23,3 +23,5 @@ def pixel_text(x, y, text, size, color, center=False, lower=False):
                 if bits & (16 >> col):
                     path.append(f"M{x + (i * 6 + col) * size} {y + (row - 7) * size}h{size}v{size}h-{size}z")
     return f'<path fill="{color}" shape-rendering="crispEdges" d="{"".join(path)}"/>'
+
+GLYPHS["%"] = (25, 26, 2, 4, 8, 11, 19)
