@@ -1,0 +1,76 @@
+from html import escape
+from .sprites import SPECIES, EGG, FACES
+
+THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#24292f", "#d0d7de"),
+          "neon": ("#12002b", "#00f5d4", "#f15bb5")}
+# emocja: (kolor paska, czas animacji, ruch)
+MOODS = {"excited": ("#ff6ac1", 0.4, "translateY(-14px)"), "happy": ("#7ee787", 0.7, "translateY(-8px)"),
+         "ok": ("#79c0ff", 1.5, "translateY(-4px)"), "bored": ("#d2a8ff", 3.0, "translateX(9px)"),
+         "sad": ("#6e9bd1", 2.5, "translateY(3px)"), "sleep": ("#8b949e", 3.5, "translateY(2px)")}
+TEXT = {
+    "pl": {"excited": "zachwycony!", "happy": "szczęśliwy", "ok": "spokojny", "bored": "znudzony",
+           "sad": "smutny", "sleep": "śpi", "level": "Poziom", "streak": "Seria dni", "week": "Aktywność 7 dni"},
+    "en": {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad",
+           "sleep": "sleeping", "level": "Level", "streak": "Day streak", "week": "7-day activity"},
+}
+ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀"}
+HEART = "M0 4q0-5 5-5t5 4q0-4 5-4t5 5q0 5-10 12Q0 9 0 4z"
+
+def effects(mood):
+    """Dodatki wokół zwierzaka zależne od emocji."""
+    if mood == "excited":
+        return "".join(f'<text class="fx" x="{x}" y="{y}" style="fill:#ffd700;font-size:22px">✦</text>'
+                       for x, y in ((14, 40), (162, 32), (170, 100), (10, 112)))
+    if mood == "happy":
+        return "".join(f'<path class="fx" transform="translate({x} {y})" d="{HEART}" fill="#ff5c8a"/>'
+                       for x, y in ((12, 30), (160, 46)))
+    if mood == "sad":
+        return ('<path d="M40 24q-12 0-8-10 8-12 20-4 12-6 18 4 6 10-6 10z" fill="#8b949e"/>'
+                + "".join(f'<rect class="fx" x="{x}" y="28" width="3" height="9" fill="#58a6ff"/>' for x in (38, 49, 60)))
+    return {"bored": '<text class="fx" x="158" y="45" style="font-size:22px">…</text>',
+            "sleep": '<text class="fx" x="128" y="34" style="font-size:16px">z Z z</text>'}.get(mood, "")
+
+def sprite(state, cfg):
+    mood, stage = state["mood"], state["stage"]
+    color, rows = SPECIES[cfg["species"]]
+    color = cfg.get("color") or color
+    grid = [list(r) for r in (EGG if stage == "egg" else rows)]
+    if stage != "egg":
+        for part in FACES[mood]:
+            for y, xs in part:
+                for x in xs:
+                    grid[y][x] = "#"
+    size = {"egg": 8, "baby": 7, "adult": 9, "legend": 10}[stage]
+    left, top = 95 - size * 7, 148 - size * 10
+    fills = {"#": "#1f2328", "o": color, "d": "#57606a", "w": "#ffffff"}
+    out = "".join(f'<rect x="{left + x * size}" y="{top + y * size}" width="{size}" height="{size}" fill="{fills[c]}"/>'
+                  for y, row in enumerate(grid) for x, c in enumerate(row) if c != ".")
+    if stage == "adult":  # kokarda
+        out += f'<path d="M95 {top + 82}l-14-7v14zm0 0l14-7v14z" fill="#e5534b"/>'
+    if stage == "legend":  # korona
+        out += f'<path d="M65 {top + 4}v-18l15 10 15-14 15 14 15-10v18z" fill="#ffd700"/>'
+    return out
+
+def render(state, cfg):
+    bg, fg, line = THEMES[cfg["theme"]]
+    t, (accent, speed, move) = TEXT[cfg["lang"]], MOODS[state["mood"]]
+    level = state["level"]
+    low, high = 50 * (level - 1) ** 2, 50 * level ** 2
+    bar = max(0, min(240, round(240 * (state["xp"] - low) / (high - low))))
+    badges = " ".join(ICONS[a] for a in state["achievements"] if a in ICONS)
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180">
+<style>text{{font:13px monospace;fill:{fg}}}.n{{font-size:20px;font-weight:bold}}
+.pet{{animation:move {speed}s ease-in-out infinite}}.fx{{animation:blink 1.6s infinite}}
+@keyframes move{{50%{{transform:{move}}}}}@keyframes blink{{50%{{opacity:.25}}}}</style>
+<rect x="1" y="1" width="478" height="178" rx="12" fill="{bg}" stroke="{line}"/>
+<g class="pet" shape-rendering="crispEdges">{sprite(state, cfg)}</g>{effects(state["mood"])}
+<text class="n" x="200" y="38">{escape(str(cfg["name"]))}</text>
+<text x="200" y="60">{t[state["mood"]]}</text>
+<text x="200" y="86">{t["level"]} {level} · XP {state["xp"]}/{high}</text>
+<rect x="200" y="94" width="240" height="8" fill="{line}"/>
+<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>
+<text x="200" y="124">{t["streak"]}: {state["streak"]}</text>
+<text x="200" y="144">{t["week"]}: {state["week"]}</text>
+<text x="200" y="167">{badges}</text>
+</svg>
+'''

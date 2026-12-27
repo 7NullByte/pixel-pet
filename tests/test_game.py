@@ -1,0 +1,40 @@
+import unittest, xml.dom.minidom
+from datetime import datetime, timezone
+from pixelpet import config, game
+from pixelpet.render import render
+from api.pet import build
+from pixelpet.sprites import SPECIES, FACES
+
+NOW = datetime(2026, 12, 27, 12, tzinfo=timezone.utc)
+CFG = dict(config.DEFAULTS)
+EV = [{"id": "1", "type": "PushEvent", "created_at": "2026-12-27T10:00:00Z"}]
+
+class GameTest(unittest.TestCase):
+    def test_xp_not_counted_twice(self):
+        s = game.new_state()
+        game.update(s, EV, CFG, NOW)
+        game.update(s, EV, CFG, NOW)
+        self.assertEqual((s["xp"], s["streak"]), (10, 1))
+
+    def test_moods(self):
+        for n, mood in ((0, "sleep"), (1, "sad"), (3, "bored"), (6, "ok"), (15, "happy"), (40, "excited")):
+            events = [dict(EV[0], id=str(i)) for i in range(n)]
+            self.assertEqual(game.update(game.new_state(), events, CFG, NOW)["mood"], mood)
+
+    def test_link_params(self):
+        svg = build("user=octocat&species=fox&name=Rudy&lang=en", fetch=lambda u: EV)
+        self.assertIn("Rudy", svg)
+        for bad in ("", "user=a/b", "user=a&species=zzz", "user=a&color=red"):
+            with self.assertRaises(ValueError):
+                build(bad, fetch=lambda u: EV)
+
+    def test_all_variants_render(self):
+        for species in SPECIES:
+            for stage in ("egg", "baby", "adult", "legend"):
+                for mood in FACES:
+                    self.assertTrue(all(len(r) == 14 for r in SPECIES[species][1]))
+                    s = dict(game.new_state(), stage=stage, mood=mood)
+                    xml.dom.minidom.parseString(render(s, dict(CFG, species=species, name="<x&>")))
+
+if __name__ == "__main__":
+    unittest.main()
