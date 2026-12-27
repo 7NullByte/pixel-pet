@@ -62,6 +62,7 @@ function refresh(delay = 150) {
   clearTimeout(timer);
   const img = $("preview");
   $("demo").hidden = !!state.user;
+  $("retry").hidden = true;
   if (!ready) {
     img.hidden = true;
     img.removeAttribute("src");
@@ -108,8 +109,10 @@ $("preview").addEventListener("load", () => {
 });
 $("preview").addEventListener("error", () => {
   $("preview").hidden = true;
+  $("retry").hidden = false;
   $("status").textContent = "Couldn't load the pet. Check the username or try again in a few minutes.";
 });
+$("retry").addEventListener("click", () => { $("preview").removeAttribute("src"); refresh(0); });
 $("demo").addEventListener("click", () => set("user", "octocat"));
 $("user").addEventListener("input", (e) => set("user", e.target.value.trim()));
 $("name").addEventListener("input", (e) => set("name", e.target.value));
@@ -140,7 +143,7 @@ for (const tab of $("formats").children) {
 $("copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("code").value);
-    $("copy").textContent = "Copied";
+    $("copy").textContent = "Copied ✓";
   } catch {
     $("code").select();
     $("copy").textContent = "Press Ctrl+C";

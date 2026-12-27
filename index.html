@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pixel-pet builder</title>
+<meta name="description" content="Build an animated pixel pet for your GitHub profile. It grows with your activity.">
+<link rel="icon" type="image/svg+xml" href="/assets/logo.svg">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/sprites.js" defer></script>
@@ -12,6 +14,7 @@
 </head>
 <body>
 <header>
+  <img class="logo" src="/assets/logo.svg" alt="" width="64" height="64">
   <div><h1>pixel-pet</h1><p>A pet for your GitHub profile that grows with your activity.</p></div>
   <a href="https://github.com/7NullByte/pixel-pet">GitHub</a>
 </header>
@@ -20,7 +23,7 @@
   <section class="device" aria-label="Preview">
     <label for="user">Your GitHub username</label>
     <input id="user" maxlength="39" placeholder="octocat" autocomplete="off" autocapitalize="none" spellcheck="false">
-    <div class="screen"><img id="preview" alt="Preview of your pet" hidden><div class="msg"><p id="status" role="status"></p><button type="button" id="demo">Try with octocat</button></div></div>
+    <div class="screen"><img id="preview" alt="Preview of your pet" hidden><div class="msg"><p id="status" role="status"></p><button type="button" id="demo">Try with octocat</button><button type="button" id="retry" hidden>Try again</button></div></div>
     <div class="row">
       <button type="button" id="random">Surprise me</button>
       <button type="button" id="reset">Reset look</button>
@@ -69,5 +72,6 @@
     </div>
   </section>
 </main>
+<footer>Free and open source under the MIT license. No login needed.</footer>
 </body>
 </html>

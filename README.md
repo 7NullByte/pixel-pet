@@ -1,8 +1,8 @@
 <div align="center">
 
-![pixel-pet](docs/banner.svg)
+<img src="assets/logo.svg" alt="pixel-pet logo" width="96">
 
-**A tiny pixel companion for your GitHub profile. It lives on your activity.**
+![pixel-pet](docs/banner.svg)
 
 <img src="examples/stage-legend.svg" alt="Example pet card" width="380">
 
@@ -107,13 +107,10 @@ Commit the generated file in a later step.
 
 Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ sad, 0 sleeping.
 
-| excited | happy | ok |
-|---|---|---|
-| ![excited](examples/mood-excited.svg) | ![happy](examples/mood-happy.svg) | ![ok](examples/mood-ok.svg) |
-
-| bored | sad | sleep |
-|---|---|---|
-| ![bored](examples/mood-bored.svg) | ![sad](examples/mood-sad.svg) | ![sleep](examples/mood-sleep.svg) |
+<table>
+<tr><td align="center"><img src="examples/mood-excited.svg" alt="excited" width="260"><br>excited</td><td align="center"><img src="examples/mood-happy.svg" alt="happy" width="260"><br>happy</td><td align="center"><img src="examples/mood-ok.svg" alt="ok" width="260"><br>ok</td></tr>
+<tr><td align="center"><img src="examples/mood-bored.svg" alt="bored" width="260"><br>bored</td><td align="center"><img src="examples/mood-sad.svg" alt="sad" width="260"><br>sad</td><td align="center"><img src="examples/mood-sleep.svg" alt="sleep" width="260"><br>sleep</td></tr>
+</table>
 
 ## Growth
 
@@ -126,7 +123,13 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 
 **XP per event:** release 40, pull request 25, review 15, push 10, issue 8, new branch or repo 5, comment 3, other 1.
 
-**Achievements:** 🐣 level 2 · 🔥 7-day streak · ☄️ 30-day streak · 💎 1000 XP · 🚀 first release
+| Achievement | How to get it |
+|---|---|
+| 🐣 | reach level 2 |
+| 🔥 | 7-day streak |
+| ☄️ | 30-day streak |
+| 💎 | earn 1000 XP |
+| 🚀 | publish your first release |
 
 ## FAQ
 
