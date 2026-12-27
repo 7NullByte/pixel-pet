@@ -16,6 +16,8 @@ def shadow(x, y, rx, ry):
     ImageDraw.Draw(layer).ellipse((x - rx, y - ry, x + rx, y + ry), fill=70)
     im.paste((30, 55, 45), (0, 0), layer)
 
+# Map is 836x471 here and doubled on save: game coordinates = these x 2
+# GRASS: patches and blades over the whole map
 for _ in range(260):
     blob(R(0, W), R(0, H), R(8, 30), R(5, 16), pick(["#74b24e", "#7fbd55", "#72ae4d"]))
 for _ in range(2600):
@@ -23,6 +25,9 @@ for _ in range(2600):
     c = pick(["#5c9a44", "#98cc62", "#66a548"])
     d.line((x - 2, y - 2, x, y, x + 2, y - 3), fill=c)
 
+# ROADS: north, west-east main road, south, red house path, teal house path,
+# market square, market link, pond path (in this order)
+# PLAZA: paved square in the center
 ROADS = [(376, -8, 424, 170), (-8, 216, 844, 264), (376, 330, 424, 480), (264, 150, 296, 220),
          (560, 148, 592, 220), (88, 178, 160, 208), (112, 200, 144, 220), (72, 260, 96, 346)]
 PLAZA = (300, 160, 500, 340)
@@ -46,6 +51,7 @@ for y in range(166, 334, 11):
         if max(dx - 52, 0) ** 2 + max(dy - 42, 0) ** 2 < 44 ** 2:
             d.rounded_rectangle((x, y, x + 14, y + 8), 3, fill=pick(["#e9dcc0", "#ddcdae", "#d3c2a3"]), outline="#b7a184")
 
+# RIVER: east side, top to bottom
 def river(half, color):
     pts = [(690 + 11 * math.sin(y / 45), y) for y in range(-35, 520, 5)]
     d.polygon([(x - half, y) for x, y in pts] + [(x + half, y) for x, y in reversed(pts)], fill=color)
@@ -56,6 +62,7 @@ for _ in range(80):
     x, y = R(670, 706), R(0, H)
     d.line((x, y, x + 4, y - 1, x + 8, y), fill="#a9e0ee")
 
+# POND with water lilies and wooden pier: bottom left
 blob(62, 372, 48, 34, "#b99a68"); blob(62, 372, 44, 30, "#d5f1ee")
 blob(62, 372, 41, 28, "#48aacd"); blob(58, 376, 28, 17, "#3592bf")
 for x, y in ((38, 366), (52, 388), (44, 380)):
@@ -64,6 +71,7 @@ d.rectangle((76, 340, 92, 378), fill="#b57d4c", outline=OUT)
 for y in range(346, 378, 6):
     d.line((77, y, 91, y), fill="#80522f")
 
+# BRIDGE: where the main road crosses the river
 d.rectangle((648, 214, 734, 266), fill="#b57d4c")
 for x in range(648, 734, 8):
     d.line((x, 214, x, 266), fill="#80522f")
@@ -77,6 +85,7 @@ def free(x, y, pad):
                      (516, 52, 636, 160), (108, 265, 232, 352), (478, 290, 660, 455), (728, 40, 812, 170), (738, 290, 820, 345), (608, 165, 648, 212), (226, 290, 296, 350)]
     return not any(a - pad < x < c + pad and b - pad < y < e + pad for a, b, c, e in boxes)
 
+# FLOWERS: scattered on free grass
 for _ in range(420):
     x, y = R(4, W - 4), R(4, H - 4)
     if free(x, y, 8):
@@ -115,10 +124,14 @@ def house(cx, base, roof, dark, light):
                 blob(x + i, base - 17, 2, 2, pick(["#ff6f91", "#fff4d6"]))
     objects.append((base, draw))
 
+# RED HOUSE: top, left of the north road
 house(280, 156, "#d65f4c", "#a83f3c", "#f08a6a")
+# TEAL HOUSE: top, right of the north road
 house(576, 150, "#3f9c9a", "#2c7178", "#69c2b4")
+# PURPLE HOUSE: bottom left, next to the pond
 house(170, 344, "#8d6cc0", "#664a96", "#b493dc")
 
+# TREES: pines and round trees, mostly along the map edges
 def tree(x, y):
     pine = random.random() < 0.45
     tone = pick([("#2f6d4c", "#43895a", "#62a866")] * 4 + [("#c8628f", "#e584ac", "#f8b1c9"), ("#b9792f", "#dc9c3f", "#f2c25c")])
@@ -149,6 +162,7 @@ for _ in range(2500):
         spots.append((x, y))
         tree(x, y)
 
+# MARKET STALLS: top left
 def stall(x, color):
     def draw():
         shadow(x + 18, 176, 24, 5)
@@ -164,6 +178,7 @@ def stall(x, color):
 
 stall(88, "#d65f4c"); stall(136, "#3f9c9a")
 
+# FOUNTAIN: middle of the plaza
 def fountain():
     shadow(404, 248, 50, 30)
     blob(400, 236, 45, 30, "#8f93a8", OUT); blob(400, 230, 45, 28, "#cfd3dd", OUT)
@@ -176,6 +191,7 @@ def fountain():
 
 objects.append((262, fountain))
 
+# STREET LAMPS: four corners of the plaza
 def lamp(x, y):
     def draw():
         shadow(x + 2, y, 7, 3)
@@ -187,6 +203,7 @@ def lamp(x, y):
 for spot in ((326, 190), (474, 190), (326, 318), (474, 318)):
     lamp(*spot)
 
+# BENCHES: left and right of the plaza, and by the campfire
 def bench(x, y):
     def draw():
         shadow(x + 15, y + 9, 18, 4)
@@ -199,6 +216,7 @@ def bench(x, y):
 for spot in ((186, 200), (226, 274), (508, 200)):
     bench(*spot)
 
+# CAMPFIRE with log seats: right of the purple house
 def campfire():
     blob(260, 320, 17, 9, "#b99a68")
     for x, y in ((246, 318), (252, 327), (265, 328), (275, 321), (270, 312), (251, 312)):
@@ -209,17 +227,20 @@ def campfire():
         d.rounded_rectangle((x, 320, x + 16, 328), 4, fill="#9b6238", outline=OUT)
 
 objects.append((328, campfire))
+# WINDMILL: top right, behind the river (blades are animated in assets/game.js)
 def windmill():
     shadow(776, 160, 36, 8)
     d.polygon([(748, 160), (756, 88), (788, 88), (796, 160)], fill="#f0ddb4", outline=OUT)
     d.polygon([(750, 90), (772, 62), (794, 90)], fill="#d65f4c", outline=OUT)
     d.rounded_rectangle((764, 136, 780, 160), 7, fill="#9b6238", outline=OUT)
 
+# TENT: right side, below the main road
 def tent():
     shadow(780, 336, 36, 7)
     d.polygon([(746, 336), (778, 292), (812, 336)], fill="#e8874f", outline=OUT)
     d.polygon([(766, 336), (778, 304), (790, 336)], fill="#5a3b35", outline=OUT)
 
+# WELL: right of the teal house
 def well():
     shadow(628, 204, 20, 6)
     d.rectangle((614, 190, 642, 204), fill="#b9bdc9", outline=OUT)
@@ -227,6 +248,7 @@ def well():
         d.rectangle((x, 170, x + 2, 190), fill="#80522f")
     d.polygon([(608, 174), (628, 158), (648, 174)], fill="#a83f3c", outline=OUT)
 
+# BUSHES: scattered on free grass
 def bush(x, y):
     def draw():
         shadow(x + 2, y + 5, 11, 3)
@@ -236,6 +258,7 @@ def bush(x, y):
             blob(x + R(-8, 8), y + R(-7, 3), 1, 1, pick(["#e5484d", "#ffcb47", "#fff4d6"]))
     objects.append((y + 7, draw))
 
+# ROCKS: scattered on free grass
 def rock(x, y):
     def draw():
         shadow(x + 2, y + 3, 8, 3)
@@ -243,6 +266,7 @@ def rock(x, y):
         blob(x - 2, y - 2, 3, 2, "#cfd3dd")
     objects.append((y + 5, draw))
 
+# FENCES: in front of the three houses
 def fence(x1, x2, y):
     def draw():
         for by in (y - 9, y - 4):
@@ -261,23 +285,85 @@ for i in range(400):
         spots.append((x, y))
         (bush if i % 3 else rock)(x, y)
 
+# GAZEBO: bottom, right of the south road
+def gazebo():
+    shadow(540, 366, 50, 11)
+    d.ellipse((498, 340, 582, 370), fill="#d8c9a8", outline=OUT)
+    for x in (506, 526, 552, 572):
+        d.rectangle((x, 308, x + 3, 355), fill="#fff0cf", outline="#8b5a3c")
+    d.polygon([(492, 312), (540, 274), (588, 312)], fill="#d65f4c", outline=OUT)
+    d.line((498, 310, 582, 310), fill="#f08a6a", width=3)
+    blob(540, 273, 4, 4, "#ffd766", OUT)
+
+# PICNIC BLANKET: below the gazebo
+def picnic():
+    d.rectangle((486, 392, 530, 420), fill="#fff4d6", outline=OUT)
+    for x in range(490, 528, 12):
+        d.rectangle((x, 393, x + 5, 419), fill="#e5848b")
+    d.rectangle((496, 398, 508, 408), fill="#b57d4c", outline=OUT)
+    blob(518, 410, 4, 4, "#e5484d", OUT)
+
+# FLOWER BEDS: between the gazebo and the river
+def flower_garden():
+    for y in (300, 322, 396, 418):
+        d.rounded_rectangle((596, y, 640, y + 12), 4, fill="#8a5a3b", outline=OUT)
+        for x in range(602, 638, 8):
+            blob(x, y + 4, 3, 3, pick(["#ff8fb1", "#c9a0ff", "#ffcb47", "#fff4d6"]), "#3f8450")
+
+# BEEHIVES: bottom, next to the flower beds
+def beehives():
+    for x in (546, 572):
+        shadow(x + 8, 424, 12, 4)
+        for i in range(3):
+            d.rounded_rectangle((x + i, 414 - i * 8, x + 18 - i, 422 - i * 8), 3, fill="#f2c25c", outline=OUT)
+        blob(x + 9, 418, 2, 2, OUT)
+
+# MAILBOXES: one by each house
+def mailbox(x, y):
+    def draw():
+        d.rectangle((x, y - 12, x + 2, y), fill="#80522f")
+        d.rounded_rectangle((x - 5, y - 21, x + 8, y - 12), 3, fill="#4a7fc1", outline=OUT)
+        d.rectangle((x + 8, y - 24, x + 10, y - 18), fill="#e5484d")
+    objects.append((y, draw))
+
+# SIGNPOST: top left corner of the plaza
+def signpost():
+    d.rectangle((358, 186, 361, 208), fill="#80522f", outline=OUT)
+    for y, x in ((182, 346), (193, 354)):
+        d.rectangle((x, y, x + 22, y + 8), fill="#d29a60", outline=OUT)
+
+# SAILBOAT: on the river, bottom right
+def boat():
+    d.polygon([(676, 414), (712, 414), (704, 428), (684, 428)], fill="#a56c40", outline=OUT)
+    d.line((694, 414, 694, 390), fill="#80522f", width=2)
+    d.polygon([(696, 392), (712, 409), (696, 409)], fill="#fff4d6", outline=OUT)
+
+mailbox(344, 176)
+mailbox(512, 170)
+mailbox(240, 366)
+objects += [(362, gazebo), (420, picnic), (430, flower_garden), (424, beehives), (208, signpost), (428, boat)]
+
 for _, draw in sorted(objects, key=lambda o: o[0]):
     draw()
+# DUCKS: on the river
 for x, y in ((688, 70), (699, 80), (686, 352)):
     blob(x, y, 7, 4, "#fff4d6", OUT); blob(x + 6, y - 5, 4, 4, "#fff4d6", OUT)
     d.rectangle((x + 10, y - 5, x + 13, y - 3), fill="#ff8c3a")
     d.point((x + 7, y - 6), fill=OUT)
+# REEDS: around the pond and along the river
 for x, y in ((24, 352), (20, 390), (102, 396), (660, 130), (720, 312), (662, 420)):
     for i in (-4, 0, 4):
         d.line((x + i, y, x + i, y - 11 - (i == 0) * 4), fill="#3d7a3a", width=2)
     d.rectangle((x - 1, y - 18, x + 1, y - 12), fill="#80522f")
 
+# LIGHT GLOW: around the lamps and the campfire
 glow = Image.new("L", (W, H), 0)
 for x, y in ((326, 156), (474, 156), (326, 284), (474, 284), (260, 314)):
     for r, alpha in ((30, 22), (20, 40), (11, 62)):
         ImageDraw.Draw(glow).ellipse((x - r, y - r, x + r, y + r), fill=alpha)
 im.paste((255, 214, 120), (0, 0), glow)
 
+# EDGE SHADING and warm color tint over the whole map
 shade = Image.new("L", (W, H), 0)
 for i in range(34):
     ImageDraw.Draw(shade).rectangle((i, i, W - 1 - i, H - 1 - i), outline=int(80 * (1 - i / 34) ** 2))
