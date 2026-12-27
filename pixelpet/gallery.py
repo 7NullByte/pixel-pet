@@ -54,7 +54,7 @@ def slideshow():
     names = list(SPECIES)
     total = 2 * len(names)
     frames = "".join(
-        f'<g class="f" style="animation-delay:{2 * i}s">{pet(name, 355, 20, scale=1.0)}{label(450, 200, name, 4, "#ffd23f")}</g>'
+        f'<g class="f" style="animation-delay:{2 * i}s">{pet(name, 298, -75, scale=1.6)}{label(450, 200, name, 4, "#ffd23f")}</g>'
         for i, name in enumerate(names))
     style = (f"<style>.f{{opacity:0;animation:s {total}s step-end infinite}}"
              f"@keyframes s{{0%{{opacity:1}}{100 / len(names)}%{{opacity:0}}}}</style>")

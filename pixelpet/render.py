@@ -96,7 +96,7 @@ def render(state, cfg):
              + f'<rect x="200" y="94" width="240" height="8" fill="{line}"/>'
              + f'<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>'
              + f'<text x="200" y="167">{badges}</text>')
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="180" viewBox="0 0 {width} 180">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width * 2}" height="360" viewBox="0 0 {width} 180">
 <title>{escape(str(cfg["name"]))}</title>
 <style>text{{font:13px monospace;fill:{fg}}}.n{{font-size:20px;font-weight:bold}}
 .pet{{animation:move {speed}s ease-in-out infinite}}.fx{{animation:blink 1.6s infinite}}

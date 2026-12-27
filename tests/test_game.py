@@ -31,7 +31,7 @@ class GameTest(unittest.TestCase):
     def test_options(self):
         for wear in ("none", "bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"):
             svg = build(f"user=a&accessory={wear}&stats=off&theme=ocean", fetch=lambda u: EV)
-            self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "190")
+            self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "380")
 
     def test_custom_pet(self):
         code = "." * 70 + "o" * 70

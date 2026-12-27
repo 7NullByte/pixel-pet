@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 480 180">
 <title>Byte</title>
 <style>text{font:13px monospace;fill:#c9d1d9}.n{font-size:20px;font-weight:bold}
 .pet{animation:move 3.5s ease-in-out infinite}.fx{animation:blink 1.6s infinite}
