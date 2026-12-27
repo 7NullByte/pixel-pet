@@ -1,4 +1,5 @@
 import json, os, urllib.request
+from datetime import date
 
 def fetch_events(user, pages=3):
     events = []
@@ -29,3 +30,20 @@ def pet_for_language(user):
     with urllib.request.urlopen(req, timeout=30) as resp:
         langs = [x["language"] for x in json.load(resp) if x["language"] and not x["fork"]]
     return LANGUAGES.get(max(set(langs), key=langs.count), "ghost") if langs else "cat"
+
+def fetch_calendar(user):
+    """Contribution calendar of the last year. Needs GITHUB_TOKEN, otherwise returns None."""
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        return None
+    query = ("query($u:String!){user(login:$u){contributionsCollection{contributionCalendar"
+             "{weeks{contributionDays{date contributionCount}}}}}}")
+    req = urllib.request.Request("https://api.github.com/graphql",
+                                 json.dumps({"query": query, "variables": {"u": user}}).encode(),
+                                 {"Authorization": "Bearer " + token, "User-Agent": "pixel-pet"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            weeks = json.load(r)["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
+        return {date.fromisoformat(d["date"]): d["contributionCount"] for w in weeks for d in w["contributionDays"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None

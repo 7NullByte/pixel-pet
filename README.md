@@ -63,6 +63,8 @@ Commit the generated file in a later step.
 
 **Saved progress (self-hosting):** set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 
+**Accurate activity and streak:** set `GITHUB_TOKEN` on the server to use the contribution calendar. Without it only recent public events are counted.
+
 ![Pets](docs/title-pets.svg)
 
 ![all pets, changing every 2 seconds](docs/slideshow.svg)

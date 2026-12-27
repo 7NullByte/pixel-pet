@@ -28,6 +28,9 @@ def card(q, fetch):
     state = store.load(source) or game.new_state()
     state = game.update(state, events, cfg, datetime.now(timezone.utc))
     store.save(source, state)
+    calendar = None if team or fetch is not github.fetch_events else github.fetch_calendar(user)
+    if calendar:
+        game.use_calendar(state, calendar, cfg, datetime.now(timezone.utc).date())
     return render(state, cfg)
 
 def build(query, fetch=github.fetch_events):

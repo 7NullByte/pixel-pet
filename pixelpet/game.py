@@ -29,6 +29,23 @@ def refresh(state):
             state["achievements"].append(key)
     return state
 
+def count_streak(days, today):
+    day = today if today in days else today - timedelta(days=1)
+    streak = 0
+    while day in days:
+        streak, day = streak + 1, day - timedelta(days=1)
+    return streak
+
+def mood_for(week, cfg):
+    return next((m for m, need in sorted(cfg["mood_thresholds"].items(), key=lambda x: -x[1]) if week >= need), "sleep")
+
+def use_calendar(state, calendar, cfg, today):
+    """calendar: {date: contributions}, the same numbers as the profile graph."""
+    state["week"] = sum(n for d, n in calendar.items() if 0 <= (today - d).days < 7)
+    state["streak"] = count_streak({d for d, n in calendar.items() if n}, today)
+    state["mood"] = mood_for(state["week"], cfg)
+    return refresh(state)
+
 def update(state, events, cfg, now):
     seen = set(state["seen"])
     for e in events:
@@ -38,15 +55,9 @@ def update(state, events, cfg, now):
     state["seen"] = ([e["id"] for e in events] + state["seen"])[:600]
     times = [parse(e["created_at"]) for e in events]
     state["week"] = sum(now - t <= timedelta(days=7) for t in times)
-    days, day, streak = {t.date() for t in times}, now.date(), 0
-    if day not in days:
-        day -= timedelta(days=1)
-    while day in days:
-        streak, day = streak + 1, day - timedelta(days=1)
-    state["streak"] = streak
+    state["streak"] = count_streak({t.date() for t in times}, now.date())
     state["night"] = sum(t.hour < 5 for t in times)
     state["weekend"] = sum(t.weekday() >= 5 for t in times)
     state["repos"] = len({e["repo"]["name"] for e in events if "repo" in e})
-    state["mood"] = next((m for m, need in sorted(cfg["mood_thresholds"].items(), key=lambda x: -x[1])
-                          if state["week"] >= need), "sleep")
+    state["mood"] = mood_for(state["week"], cfg)
     return refresh(state)
