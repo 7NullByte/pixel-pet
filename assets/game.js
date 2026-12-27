@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s);
 const canvas = $("canvas"), ctx = canvas.getContext("2d"), map = new Image();
 map.src = "assets/map.png";
 const me = { x: 800, y: 580 }, seen = new Map(), keys = new Set();
-let myName = "", target = null, outbox = null;
+let myName = "", target = null, bubbles = {};
 const sprites = new Map();
 
 const ERRORS = {
@@ -18,13 +18,11 @@ if (ERRORS[error]) $("#msg").textContent = ERRORS[error];
 
 async function sync() {
   const body = { x: Math.round(me.x), y: Math.round(me.y) };
-  if (outbox) { body.say = outbox; outbox = null; }
   try {
     const res = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json();
     $("#join").hidden = res.ok;
     if (!res.ok) $("#msg").textContent = (ERRORS[data.error] || "Błąd serwera " + res.status) + (data.code ? ` (${data.code})` : "");
-    if (!res.ok && body.say) outbox = body.say;
     if (res.ok) {
       myName = data.me;
       for (const name of [...seen.keys()]) if (!data.players[name]) seen.delete(name);
@@ -32,22 +30,45 @@ async function sync() {
         const old = seen.get(name) || p;
         seen.set(name, { ...p, dx: old.dx ?? p.x, dy: old.dy ?? p.y });
       }
-      $("#log").replaceChildren(...data.chat.map((m) => {
-        const line = document.createElement("div");
-        line.textContent = `${m.from}: ${m.text}`;
-        return line;
-      }));
-      $("#log").scrollTop = 1e6;
+      showChat(data);
     }
   } catch {
-    if (body.say) outbox = body.say;
     $("#join").hidden = false;
     $("#msg").textContent = "Brak odpowiedzi z serwera gry, ponawiam…";
   }
   setTimeout(sync, $("#join").hidden ? 1500 : 5000);
 }
 
-const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,1671,528],[600,320,1000,680],[752,680,848,940],[528,310,592,432],[1120,300,1184,432]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+function showChat(data) {
+  bubbles = {};
+  for (const m of data.chat) if (data.now - m.t < 8) bubbles[m.from] = m.text;
+  $("#log").replaceChildren(...data.chat.map((m) => line(`${m.from}: ${m.text}`)));
+  $("#log").scrollTop = 1e6;
+}
+
+function line(text) {
+  const el = document.createElement("div");
+  el.textContent = text;
+  return el;
+}
+
+async function say(text) {
+  let problem;
+  try {
+    const res = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ x: Math.round(me.x), y: Math.round(me.y), say: text }) });
+    const data = await res.json();
+    if (res.ok && data.sent) return showChat(data);
+    problem = res.ok ? "za szybko, poczekaj 2 sekundy" : `błąd ${res.status} ${data.error || ""} ${data.code || ""}`;
+  } catch {
+    problem = "brak odpowiedzi serwera";
+  }
+  $("#say").value = text;
+  $("#log").append(line("⚠ Nie wysłano: " + problem));
+  $("#log").scrollTop = 1e6;
+}
+
+const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,1671,528],[600,320,1000,680],[752,680,848,940],[528,310,592,432],[1120,300,1184,432],[176,356,320,416],[224,390,288,432],[144,528,192,688],[152,688,184,756]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
 
 function pet(p, name, x, y) {
   const src = `/api/game?a=sprite&u=${name}&v=${p.v}`;
@@ -61,6 +82,12 @@ function pet(p, name, x, y) {
   ctx.lineWidth = 4; ctx.strokeStyle = "#1f2328"; ctx.fillStyle = "#fff";
   const label = `${p.name} @${name}`;
   ctx.strokeText(label, x, y - 62); ctx.fillText(label, x, y - 62);
+  if (bubbles[name]) {
+    const t = bubbles[name].length > 40 ? bubbles[name].slice(0, 39) + "…" : bubbles[name];
+    const w = ctx.measureText(t).width + 16;
+    ctx.fillStyle = "#fff6df"; ctx.fillRect(x - w / 2, y - 106, w, 24);
+    ctx.fillStyle = "#1a1430"; ctx.fillText(t, x, y - 89);
+  }
 }
 
 let last = performance.now();
@@ -99,8 +126,10 @@ canvas.addEventListener("pointerdown", (e) => {
 });
 $("#form").addEventListener("submit", (e) => {
   e.preventDefault();
-  outbox = $("#say").value.trim() || null;
-  $("#say").value = ""; $("#say").blur();
+  const text = $("#say").value.trim();
+  if (!text) return $("#say").blur();
+  $("#say").value = "";
+  say(text);
 });
 requestAnimationFrame(frame);
 sync();

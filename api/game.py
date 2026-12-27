@@ -67,7 +67,7 @@ def state(login, x, y):
         else:
             store.command("HDEL", "game:players", name)
     chat = [json.loads(m) for m in store.command("LRANGE", "game:chat", 0, 29) or []]
-    return {"me": login, "players": players, "chat": chat[::-1]}
+    return {"me": login, "now": now, "players": players, "chat": chat[::-1]}
 
 class handler(BaseHTTPRequestHandler):
     def reply(self, status, body=None, headers=()):
@@ -138,13 +138,15 @@ class handler(BaseHTTPRequestHandler):
             if not login:
                 return self.reply(401, {"error": "login"})
             data = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 1000)))
+            sent = False
             if "say" in data:
                 text = world.clean(data["say"])
                 if text and store.command("SET", "game:wait:" + login, 1, "NX", "EX", 2):
-                    store.command("LPUSH", "game:chat", json.dumps({"from": login, "text": text}))
+                    store.command("LPUSH", "game:chat", json.dumps({"from": login, "text": text, "t": time.time()}))
                     store.command("LTRIM", "game:chat", 0, 29)
+                    sent = True
             result = state(login, int(data.get("x", 0)), int(data.get("y", 0)))
-            self.reply(200, result) if result else self.reply(401, {"error": "login"})
+            self.reply(200, {**result, "sent": sent}) if result else self.reply(401, {"error": "login"})
         except store.StoreError as e:
             self.reply(502, {"error": "redis", "code": str(e)})
         except (ValueError, TypeError, KeyError, AttributeError):

@@ -8,14 +8,14 @@ body{margin:0;background:#241b3a;color:#fff6df;font:14px monospace;display:grid;
 canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none}
 #chat{position:absolute;top:8px;left:8px;width:min(300px,45%);background:#1a1430d9;border-radius:8px;padding:6px}
 #log{height:min(130px,20vh);overflow-y:auto;overflow-wrap:anywhere}
-#say{box-sizing:border-box;width:100%;font:inherit}
+#form{display:flex;gap:4px}#say{flex:1;min-width:0;font:inherit}button{font:inherit}
 #join{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#1a1430cc;text-align:center;padding:12px}
 #join a{background:#ffd23f;color:#1a1430;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold}
 [hidden]{display:none!important}
 </style>
 <div id="world">
   <canvas width="1672" height="941"></canvas>
-  <div id="chat"><div id="log"></div><form id="form"><input id="say" maxlength="120" placeholder="Enter = czat" autocomplete="off"></form></div>
+  <div id="chat"><div id="log"></div><form id="form"><input id="say" maxlength="120" placeholder="Enter = czat" autocomplete="off"><button>Wyślij</button></form></div>
   <div id="join"><p id="msg">Żeby grać, miej w README profilu link do swojego peta.</p><a href="/api/game?a=login">Zaloguj przez GitHub</a></div>
 </div>
 <script src="assets/game.js"></script>
