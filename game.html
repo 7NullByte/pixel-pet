@@ -11,12 +11,38 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-acti
 #form{display:flex;gap:4px}#say{flex:1;min-width:0;font:inherit}button{font:inherit}
 #join{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#1a1430cc;text-align:center;padding:12px}
 #join a{background:#ffd23f;color:#1a1430;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold}
+#pet-panel{position:absolute;right:10px;top:10px;width:min(280px,44vw);max-height:calc(100% - 20px);overflow:auto;background:#1a1430eF;border:2px solid #806da8;border-radius:10px;padding:10px;box-shadow:0 4px 20px #0006}
+#pet-panel h2{color:#ffd23f;font-size:15px;margin-bottom:6px}
+#pet-panel .muted{opacity:.75;font-size:11px}
+#pet-panel .meter{height:8px;background:#514568;margin:5px 0 9px;overflow:hidden}
+#pet-panel .meter span{display:block;height:100%;background:#ff5c8a;width:0}
+#pet-panel .actions,#pet-panel .quests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0}
+#pet-panel button{border:1px solid #806da8;background:#30254d;color:#fff6df;padding:7px 4px;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}
+#pet-panel button:disabled{opacity:.4}
+#pet-panel .quest{font-size:11px;padding:5px 0;border-top:1px solid #514568}
+#pet-panel .quest.done{color:#a7e8a1}
+#pet-panel .notice{font-size:11px;color:#ffd23f;min-height:15px}
+@media(max-width:600px){#pet-panel{top:auto;bottom:10px;right:10px;width:min(250px,54vw);max-height:45%;font-size:11px}#chat{width:min(230px,44%)}}
 [hidden]{display:none!important}
 </style>
 <div id="world">
   <canvas width="1672" height="941"></canvas>
   <div id="chat"><div id="log"></div><form id="form"><input id="say" maxlength="120" placeholder="Enter = chat" autocomplete="off"><button>Send</button></form></div>
+  <aside id="pet-panel" hidden aria-label="Pet care">
+    <h2 id="pet-heading">Your pet</h2>
+    <div class="muted" id="pet-personality"></div>
+    <div class="muted">Happiness <strong id="happy-value">50</strong>/100</div><div class="meter"><span id="happy-meter"></span></div>
+    <div class="muted">Energy <strong id="energy-value">50</strong>/100</div><div class="meter"><span id="energy-meter"></span></div>
+    <div class="actions">
+      <button type="button" data-care="feed">🍎 Feed</button><button type="button" data-care="play">🎾 Play</button>
+      <button type="button" data-care="pet">💗 Pet</button><button type="button" data-care="sleep">💤 Rest</button>
+    </div>
+    <div class="notice" id="pet-notice" aria-live="polite"></div>
+    <h2>Daily quests</h2><div id="pet-quests"></div>
+    <h2>Achievements</h2><div class="muted" id="pet-achievements"></div>
+    <div class="muted" id="pet-offline"></div>
+  </aside>
   <div id="join"><p id="msg">To play, put a link to your pet in your profile README.</p><a href="/api/game?a=login">Log in with GitHub</a></div>
 </div>
-<script src="assets/game.js"></script>
+<script src="assets/pet-life.js"></script>\n<script src="assets/game.js"></script>
 </html>

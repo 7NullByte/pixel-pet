@@ -161,7 +161,7 @@ python -m pixelpet
 
 ## Pet World (multiplayer)
 
-Walk around a shared village with your own pet and chat with other players: **[7petpixel.vercel.app/game](https://7petpixel.vercel.app/game)**
+Walk around a shared village with your own pet and chat with other players: **[7petpixel.vercel.app/game](https://7petpixel.vercel.app/game)**. The world also includes a lightweight local pet-care panel with feeding, play, rest, daily quests and achievements.
 
 ### How to join
 
@@ -188,3 +188,7 @@ Walk around a shared village with your own pet and chat with other players: **[7
 The map fills the browser window and the camera follows your pet. You can walk on the roads, the plaza, the bridge, the market square and the pier.
 
 Messages are limited to 120 characters, one every 2 seconds. Links and profanity are filtered.
+
+### Pet care
+
+The in-world care panel lets you feed, play with, pet and let your companion rest. Care XP, happiness, energy, daily quests and achievements are stored in the current browser using local storage (they are not synced between devices or accounts). The panel also shows a small, capped offline-rest update when you return.
