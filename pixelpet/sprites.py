@@ -19,6 +19,19 @@ SPECIES = {
                 + ["#owwwwwwwwwwo#"] * 4 + [".#wwwwwwwwww#.", "..##dd##dd##.."]),
     "owl": ("#b08968", [".#..........#.", ".##........##.", ".#o########o#.", "#owwwwoowwwwo#", "#owwwwoowwwwo#",
             "#oooooddooooo#", "#oooooooooooo#", "#oooooooooooo#", ".#oooooooooo#.", "..##.####.##.."]),
+    "bear": ("#a9713f", [".###......###.", "#ooo######ooo#", "#odo#oooo#odo#"] + [F] * 5 + [".#oooooooooo#.", B]),
+    "pig": ("#ff9eb5", ["..##......##..", ".#dd#....#dd#.", ".#ooo####ooo#."] + [F] * 2 + ["#oooodoodoooo#"] + [F] * 2
+            + [".#oooooooooo#.", B]),
+    "koala": ("#9aa5ad", ["###........###", "#www#....#www#", "#wwo######oww#"] + [F] * 5 + [".#oooooooooo#.", B]),
+    "mouse": ("#c9c9d6", [".###......###.", "#ddd#....#ddd#", "#ddd######ddd#", ".#oooooooooo#."] + [F] * 4
+              + [".#oooooooooo#.", B]),
+    "lion": ("#f2c14e", ["..dddddddddd..", ".dd########dd.", "dd#oooooooo#dd"] + ["d#oooooooooo#d"] * 5
+             + ["dd#oooooooo#dd", ".dd########dd."]),
+    "unicorn": ("#f7f0ff", ["......dd......", "..##..dd..##..", ".#oo##dd##oo#."] + [F] * 5 + [".#oooooooooo#.", B]),
+    "alien": ("#9be564", ["..d........d..", "...#......#...", "..##########.."] + [F] * 4
+              + [".#oooooooooo#.", "..#oooooooo#..", "...########..."]),
+    "hamster": ("#e9a96b", ["..............", "..##......##..", ".#oo######oo#."] + [F] * 2 + ["#wwoooooooooow#".replace("ooow#", "oow#")] * 1
+                + ["#wwwooooooowww#"[:13] + "#"] * 2 + [".#wwwwwwwwww#.", B]),
     "dragon": ("#57c785", [".#..........#.", ".##........##.", ".#d########d#."] + [F] * 5
                + [".#oooooooooo#.", "..##.####.##.."]),
 }

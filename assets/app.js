@@ -1,7 +1,9 @@
 const OPTIONS = {
-  species: ["cat", "dog", "fox", "panda", "frog", "blob", "ghost", "robot", "rabbit", "penguin", "owl", "dragon"],
+  species: ["cat", "dog", "fox", "panda", "frog", "blob", "ghost", "robot", "rabbit", "penguin", "owl", "dragon",
+    "bear", "pig", "koala", "mouse", "lion", "unicorn", "alien", "hamster"],
   theme: ["dark", "light", "neon", "ocean", "forest", "transparent"],
-  accessory: ["auto", "none", "bow", "crown", "glasses", "tophat"],
+  accessory: ["auto", "none", "bow", "crown", "glasses", "tophat",
+    "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"],
 };
 const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on" };
 const $ = (id) => document.getElementById(id);
@@ -73,7 +75,7 @@ for (const [key, values] of Object.entries(OPTIONS)) {
       picture.style.setProperty("--img", `url(/examples/pet-${value}.svg)`);
       button.append(picture);
     }
-    button.append(value === "tophat" ? "top hat" : value);
+    button.append(({ tophat: "top hat", partyhat: "party hat" })[value] || value);
     button.addEventListener("click", () => set(key, value));
     $(key).append(button);
   }

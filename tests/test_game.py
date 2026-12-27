@@ -29,7 +29,7 @@ class GameTest(unittest.TestCase):
                 build(bad, fetch=lambda u: EV)
 
     def test_options(self):
-        for wear in ("none", "bow", "crown", "glasses", "tophat"):
+        for wear in ("none", "bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"):
             svg = build(f"user=a&accessory={wear}&stats=off&theme=ocean", fetch=lambda u: EV)
             self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "190")
 

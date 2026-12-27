@@ -61,7 +61,19 @@ def accessory(wear, left, top, size):
         y = top + 3 * size
         boxes = "".join(f'<rect x="{left + c * size}" y="{y}" width="{3 * size}" height="{3 * size}"/>' for c in (2, 9))
         return f'<g fill="none" stroke="#e5534b" stroke-width="3">{boxes}<path d="M{left + 5 * size} {y + size}h{4 * size}"/></g>'
-    return ""
+    eye = top + 4 * size
+    extra = {
+        "headphones": f'<path d="M{left + 8} {eye}C{left + 8} {top - 22} {mid + 7 * size - 8} {top - 22} {mid + 7 * size - 8} {eye}" fill="none" stroke="#8b949e" stroke-width="5"/>'
+                      + "".join(f'<rect x="{x}" y="{eye - 9}" width="14" height="26" rx="5" fill="#ff5c8a"/>' for x in (left - 4, left + 14 * size - 10)),
+        "flower": "".join(f'<circle cx="{left + 3 * size + dx}" cy="{top + size + dy}" r="6" fill="#ff8fb1"/>' for dx, dy in ((-6, 0), (6, 0), (0, -6), (0, 6)))
+                  + f'<circle cx="{left + 3 * size}" cy="{top + size}" r="4" fill="#ffd700"/>',
+        "halo": f'<ellipse cx="{mid}" cy="{top - 8}" rx="28" ry="7" fill="none" stroke="#ffd700" stroke-width="5"/>',
+        "scarf": f'<path d="M{mid - 5 * size} {top + 8 * size}h{10 * size}v{size}h{-10 * size}z M{mid + 2 * size} {top + 9 * size}h{size}v{2 * size}h{-size}z" fill="#3fb950"/>',
+        "partyhat": f'<path d="M{mid - 20} {top + 8}L{mid} {top - 30}L{mid + 20} {top + 8}z" fill="#a371f7"/><circle cx="{mid}" cy="{top - 30}" r="6" fill="#ffd700"/>',
+        "cap": f'<path d="M{mid - 28} {top + 8}q0-30 28-30t28 30h22v6h-78z" fill="#2f81f7"/>',
+        "monocle": f'<g fill="none" stroke="#ffd700" stroke-width="3"><circle cx="{left + 10 * size}" cy="{eye + size // 2}" r="{size + 4}"/><path d="M{left + 11 * size} {eye + 2 * size}l8 24"/></g>',
+    }
+    return extra.get(wear, "")
 
 def render(state, cfg):
     bg, fg, line = THEMES[cfg["theme"]]

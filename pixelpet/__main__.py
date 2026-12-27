@@ -1,5 +1,5 @@
 import os
-from . import config, game
+from . import config, game, gallery
 from .render import render
 from .sprites import SPECIES, FACES
 
@@ -12,6 +12,7 @@ def demo(name, cfg, **values):
         f.write(render(s, cfg))
 
 def main():
+    gallery.build()
     cfg = dict(config.DEFAULTS)
     os.makedirs("examples", exist_ok=True)
     for stage, level in (("egg", 1), ("baby", 2), ("adult", 5), ("legend", 10)):

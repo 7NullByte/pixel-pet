@@ -6,7 +6,8 @@ DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "acc
 
 def validate(cfg):
     for key, allowed in (("species", tuple(SPECIES)), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent")),
-                         ("accessory", ("auto", "none", "bow", "crown", "glasses", "tophat")),
+                         ("accessory", ("auto", "none", "bow", "crown", "glasses", "tophat", "headphones",
+                                       "flower", "halo", "scarf", "partyhat", "cap", "monocle")),
                          ("stats", ("on", "off"))):
         if cfg[key] not in allowed:
             raise ValueError(f"{key}: allowed values are {allowed}")
