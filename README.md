@@ -89,7 +89,8 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 ```
 api/pet.py        HTTP endpoint
 pixelpet/         game logic, sprites, SVG renderer
-index.html        pet builder
+index.html        pet builder page
+assets/           builder styles and script
 tests/            unit tests
 ```
 
