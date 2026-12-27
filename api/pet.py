@@ -66,7 +66,12 @@ def settings(q):
             "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""}
 
 def build(query, fetch=github.fetch_events):
-    q = {k: v[0] for k, v in parse_qs(query).items()}
+    if not isinstance(query, str) or len(query) > 4096:
+        raise ValueError("Query is too long")
+    try:
+        q = {k: v[0] for k, v in parse_qs(query, max_num_fields=40).items()}
+    except ValueError as exc:
+        raise ValueError("Too many query parameters") from exc
     if q.get("demo"):
         return demo(q)
     if not q.get("vs"):
@@ -94,6 +99,8 @@ class handler(BaseHTTPRequestHandler):
             status, kind, body = 502, "text/plain", "GitHub API: unreachable"
         self.send_response(status)
         self.send_header("Content-Type", kind + "; charset=utf-8")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
         self.send_header("Cache-Control", "public, max-age=1800, s-maxage=3600, stale-while-revalidate=86400" if status == 200 else "no-store")
         self.end_headers()
         self.wfile.write(body.encode())

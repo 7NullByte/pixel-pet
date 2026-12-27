@@ -16,6 +16,22 @@ class GameTest(unittest.TestCase):
         game.update(s, EV, CFG, NOW)
         self.assertEqual((s["xp"], s["streak"]), (10, 1))
 
+    def test_duplicate_malformed_and_future_events_are_ignored(self):
+        future = dict(EV[0], id="future", created_at="2026-12-28T10:00:00Z")
+        duplicate = dict(EV[0])
+        malformed = {"id": "broken", "type": "PushEvent"}
+        state = game.update(game.new_state(), [EV[0], duplicate, future, malformed, None], CFG, NOW)
+        self.assertEqual(state["xp"], 10)
+        self.assertEqual(state["week"], 1)
+        self.assertEqual(state["streak"], 1)
+        self.assertEqual(state["seen"], ["1"])
+
+    def test_old_events_do_not_count_toward_week(self):
+        old = dict(EV[0], id="old", created_at="2026-12-19T10:00:00Z")
+        state = game.update(game.new_state(), [old], CFG, NOW)
+        self.assertEqual(state["week"], 0)
+        self.assertEqual(state["streak"], 0)
+
     def test_moods(self):
         for n, mood in ((0, "sleep"), (1, "sad"), (3, "bored"), (6, "ok"), (15, "happy"), (40, "excited")):
             events = [dict(EV[0], id=str(i)) for i in range(n)]
@@ -32,6 +48,11 @@ class GameTest(unittest.TestCase):
         for wear in ("none", "bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"):
             svg = build(f"user=a&accessory={wear}&stats=off&theme=ocean", fetch=lambda u: EV)
             self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "380")
+
+    def test_query_limits(self):
+        for query in ("x" * 4097, "&".join(f"p{i}=x" for i in range(41))):
+            with self.assertRaises(ValueError):
+                build(query, fetch=lambda u: EV)
 
     def test_custom_pet(self):
         code = "." * 70 + "o" * 70

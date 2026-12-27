@@ -32,13 +32,40 @@ def use_calendar(state, calendar, cfg, today):
     return refresh(state)
 
 def update(state, events, cfg, now):
-    seen = set(state["seen"])
-    for e in events:
-        if e["id"] not in seen:
-            state["xp"] += XP.get(e["type"], 1)
-    state["seen"] = ([e["id"] for e in events] + state["seen"])[:600]
-    times = [parse(e["created_at"]).astimezone(now.tzinfo) for e in events]
-    state["week"] = sum(now - t <= timedelta(days=7) for t in times)
+    """Apply a GitHub event batch once, ignoring malformed and future events."""
+    known = state.get("seen", [])
+    known = [value for value in known if isinstance(value, (str, int))] if isinstance(known, list) else []
+    seen = {str(value) for value in known}
+    batch_ids = set()
+    times = []
+    new_ids = []
+
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        event_id = event.get("id")
+        if not isinstance(event_id, (str, int)) or not str(event_id):
+            continue
+        event_id = str(event_id)
+        if event_id in batch_ids:
+            continue
+        batch_ids.add(event_id)
+
+        try:
+            created = parse(event["created_at"]).astimezone(now.tzinfo)
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+        # A future-dated event must not inflate activity or grant XP.
+        if created > now:
+            continue
+
+        times.append(created)
+        if event_id not in seen:
+            state["xp"] += XP.get(event.get("type"), 1)
+            new_ids.append(event_id)
+
+    state["seen"] = (new_ids + [str(value) for value in known if str(value) not in new_ids])[:600]
+    state["week"] = sum(t >= now - timedelta(days=7) for t in times)
     state["streak"] = count_streak({t.date() for t in times}, now.date())
     state["mood"] = mood_for(state["week"], cfg)
     return refresh(state)

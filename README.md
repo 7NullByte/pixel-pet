@@ -150,8 +150,11 @@ tests/            unit tests
 
 ## Development
 
+Requires Python 3.11 or newer.
+
 ```bash
-python -m unittest discover
+python -m pip install -r requirements.txt
+python -m unittest discover -v
 python -m pixelpet
 ```
 
