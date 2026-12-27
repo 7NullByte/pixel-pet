@@ -199,8 +199,8 @@ $("copy").addEventListener("click", async () => {
   const box = document.createElement("div");
   box.className = "extras";
   box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> <span>Pet from my top language</span></label>'
-    + '<label><span>Battle with</span><input id="vs" maxlength="39" placeholder="their username"></label><details><summary>Choose what the card shows</summary><div>'
-    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> <span>${n}</span></label>`).join("") + "</div></details>";
+    + '<label><span>Battle with</span><input id="vs" maxlength="39" placeholder="their username"></label><h2>Show on the card</h2><div class="shown">'
+    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> <span>${n}</span></label>`).join("") + "</div>";
   $("stats").closest("label").after(box);
   box.addEventListener("change", () => {
     if ($("auto").checked) state.species = "auto";

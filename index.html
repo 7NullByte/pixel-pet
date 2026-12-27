@@ -14,70 +14,71 @@
 </head>
 <body>
 <header>
-  <img class="logo" src="/assets/logo.svg" alt="" width="64" height="64">
-  <div><h1>pixel-pet</h1><p>A pet for your GitHub profile that grows with your activity.</p></div>
+  <img class="logo" src="/assets/logo.svg" alt="" width="48" height="48">
+  <h1>pixel-pet</h1>
+  <input id="user" maxlength="39" placeholder="Your GitHub username" aria-label="Your GitHub username" autocomplete="off" autocapitalize="none" spellcheck="false">
   <a href="https://github.com/7NullByte/pixel-pet">GitHub</a>
 </header>
 <main>
   <div class="side">
   <section class="device" aria-label="Preview">
-    <label for="user">Your GitHub username</label>
-    <input id="user" maxlength="39" placeholder="octocat" autocomplete="off" autocapitalize="none" spellcheck="false">
     <div class="screen"><img id="preview" alt="Preview of your pet" hidden><div class="msg"><p id="status" role="status"></p><button type="button" id="retry" hidden>Try again</button></div></div>
     <div class="row">
-      <label class="pick"><span>Preview stage</span><select id="stage"></select></label>
-      <label class="pick"><span>Preview mood</span><select id="mood"></select></label>
+      <select id="stage" aria-label="Preview stage"></select>
+      <select id="mood" aria-label="Preview mood"></select>
     </div>
     <div class="row">
-      <button type="button" id="demo">Try with octocat</button>
       <button type="button" id="random">Surprise me</button>
       <button type="button" id="reset">Reset look</button>
+      <button type="button" id="demo">Try octocat</button>
     </div>
   </section>
   <section class="export" aria-label="Get the code">
-    <h2>Add it to your profile</h2>
     <div class="row" id="formats">
       <button type="button" data-format="markdown" aria-pressed="true">Markdown</button>
       <button type="button" data-format="html" aria-pressed="false">HTML</button>
       <button type="button" data-format="url" aria-pressed="false">Link</button>
     </div>
-    <textarea id="code" readonly rows="3" aria-label="Code to copy" placeholder="Your code appears here once you enter a username."></textarea>
+    <textarea id="code" readonly rows="2" aria-label="Code to copy" title="Paste it into the README of the repository named like your username." placeholder="Enter your username to get the code."></textarea>
     <div class="row"><button type="button" id="copy" class="main">Copy code</button><button type="button" id="download">Download SVG</button></div>
-    <p class="hint">Paste it into the README of the repository named like your username.</p>
   </section>
   </div>
   <section class="panel" aria-label="Settings">
     <nav class="row" id="tabs">
       <button type="button" data-tab="pets" aria-pressed="true">Pets</button>
       <button type="button" data-tab="style" aria-pressed="false">Style</button>
+      <button type="button" data-tab="wear" aria-pressed="false">Accessories</button>
+      <button type="button" data-tab="card" aria-pressed="false">Card</button>
       <button type="button" data-tab="draw" aria-pressed="false">Draw your own</button>
     </nav>
     <div class="page" id="page-pets"><div class="pets" id="species"></div></div>
     <div class="page" id="page-style" hidden>
-      <label><span>Pet name</span><input id="name" maxlength="16" placeholder="Byte"></label>
+      <label>Pet name<input id="name" maxlength="16" placeholder="Byte"></label>
       <h2>Theme</h2><div class="row" id="theme"></div>
-      <h2>Accessory</h2><div class="row" id="accessory"></div>
       <h2>Pet color</h2>
       <div class="row"><input type="color" id="color" aria-label="Pet color"><button type="button" id="defaultColor">Default color</button></div>
-      <label class="check"><input type="checkbox" id="stats"> <span>Show level and stats</span></label>
+    </div>
+    <div class="page" id="page-wear" hidden><div class="row" id="accessory"></div></div>
+    <div class="page" id="page-card" hidden>
+      <label class="check"><input type="checkbox" id="stats"> Show level and stats</label>
     </div>
     <div class="page" id="page-draw" hidden>
-      <div class="row" id="brushes"></div>
-      <p class="hint">Pick a brush and drag across the grid, then press “Use my pet”.</p>
-      <div id="grid" aria-label="Pixel grid, 14 by 10"></div>
-      <div class="row">
-        <button type="button" id="mirror" aria-pressed="true">Mirror</button>
-        <button type="button" id="fill" aria-pressed="false">Fill</button>
-        <button type="button" id="undo">Undo</button>
-        <button type="button" id="clear">Clear</button>
-        <select id="template" aria-label="Start from a pet"><option value="">Start from…</option></select>
+      <div class="canvas"><div id="grid" aria-label="Pixel grid, 14 by 10"></div></div>
+      <div class="tools">
+        <div class="row" id="brushes"></div>
+        <div class="row">
+          <button type="button" id="mirror" aria-pressed="true">Mirror</button>
+          <button type="button" id="fill" aria-pressed="false">Fill</button>
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="clear">Clear</button>
+          <select id="template" aria-label="Start from a pet"><option value="">Start from…</option></select>
+        </div>
+        <label class="check"><input type="checkbox" id="face" checked> Animated eyes and mouth</label>
+        <div id="faces"><h2>Excited face</h2><div class="row" id="excited"></div></div>
+        <button type="button" id="use" class="main">Use my pet</button>
       </div>
-      <label class="check"><input type="checkbox" id="face" checked> <span>Add animated eyes and mouth</span></label>
-      <div id="faces"><h2>Excited face</h2><p class="hint">Your own pet makes this face when it is excited.</p><div class="row" id="excited"></div></div>
-      <button type="button" id="use" class="main">Use my pet</button>
     </div>
   </section>
 </main>
-<footer>Free and open source under the MIT license. No login needed.</footer>
 </body>
 </html>
