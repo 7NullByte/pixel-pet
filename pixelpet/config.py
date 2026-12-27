@@ -1,16 +1,18 @@
 import re
 from .sprites import SPECIES
 
-DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on",
+DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on", "pet": "", "face": "on",
             "mood_thresholds": {"excited": 40, "happy": 15, "ok": 6, "bored": 3, "sad": 1}}
 
 def validate(cfg):
-    for key, allowed in (("species", tuple(SPECIES)), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent")),
+    for key, allowed in (("species", (*SPECIES, "custom")), ("face", ("on", "off")), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent")),
                          ("accessory", ("auto", "none", "bow", "crown", "glasses", "tophat", "headphones",
                                        "flower", "halo", "scarf", "partyhat", "cap", "monocle")),
                          ("stats", ("on", "off"))):
         if cfg[key] not in allowed:
             raise ValueError(f"{key}: allowed values are {allowed}")
+    if cfg["species"] == "custom" and not re.fullmatch("[.xodw]{140}", cfg["pet"]):
+        raise ValueError("pet: draw your pet in the builder to get a valid code")
     color = cfg["color"]
     if color and not re.fullmatch("#[0-9a-fA-F]{6}", color):
         raise ValueError("color: use e.g. ff8800 or leave it empty")

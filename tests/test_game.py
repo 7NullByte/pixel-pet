@@ -33,6 +33,12 @@ class GameTest(unittest.TestCase):
             svg = build(f"user=a&accessory={wear}&stats=off&theme=ocean", fetch=lambda u: EV)
             self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "190")
 
+    def test_custom_pet(self):
+        code = "." * 70 + "o" * 70
+        self.assertIn("<rect", build(f"user=a&species=custom&pet={code}&face=off", fetch=lambda u: EV))
+        with self.assertRaises(ValueError):
+            build("user=a&species=custom&pet=abc", fetch=lambda u: EV)
+
     def test_all_variants_render(self):
         for species in SPECIES:
             for stage in ("egg", "baby", "adult", "legend"):

@@ -29,10 +29,14 @@ def effects(mood):
 
 def sprite(state, cfg):
     mood, stage = state["mood"], state["stage"]
-    color, rows = SPECIES[cfg["species"]]
+    if cfg["species"] == "custom":
+        code = cfg["pet"].replace("x", "#")
+        color, rows = "#f4a259", [code[i:i + 14] for i in range(0, 140, 14)]
+    else:
+        color, rows = SPECIES[cfg["species"]]
     color = cfg.get("color") or color
     grid = [list(r) for r in (EGG if stage == "egg" else rows)]
-    if stage != "egg":
+    if stage != "egg" and cfg["face"] == "on":
         for part in FACES[mood]:
             for y, xs in part:
                 for x in xs:

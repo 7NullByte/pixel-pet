@@ -14,7 +14,7 @@ def build(query, fetch=github.fetch_events):
         raise ValueError("Add ?user=YOUR_USERNAME")
     color = q.get("color", "").lstrip("#")
     cfg = config.validate({**config.DEFAULTS,
-                           **{k: q[k] for k in ("species", "theme", "accessory", "stats") if k in q},
+                           **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face") if k in q},
                            "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""})
     state = game.update(game.new_state(), fetch(user), cfg, datetime.now(timezone.utc))
     return render(state, cfg)

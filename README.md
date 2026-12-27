@@ -22,11 +22,14 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 
 ![How it works](docs/how-it-works.svg)
 
+![how it works](docs/how-it-works.svg)
+
 ![Features](docs/features.svg)
 
 - 20 species, 6 themes, 11 accessories
 - 6 animated moods driven by your last 7 days
 - XP, levels, evolution, day streaks and achievements
+- draw your own pet pixel by pixel in the builder
 - compact mode with `stats=off`
 
 ![Parameters](docs/parameters.svg)
@@ -34,16 +37,20 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 | Parameter | Values | Default |
 |---|---|---|
 | `user` | GitHub username (required) | |
-| `species` | cat, dog, fox, panda, frog, blob, ghost, robot, rabbit, penguin, owl, bear, pig, koala, mouse, lion, unicorn, alien, hamster, dragon | cat |
+| `species` | cat, dog, fox, panda, frog, blob, ghost, robot, rabbit, penguin, owl, bear, pig, koala, mouse, lion, unicorn, alien, hamster, dragon, custom | cat |
 | `theme` | dark, light, neon, ocean, forest, transparent | dark |
 | `accessory` | auto, none, bow, crown, glasses, tophat, headphones, flower, halo, scarf, partyhat, cap, monocle | auto |
 | `stats` | on, off | on |
 | `name` | up to 16 characters | Byte |
+| `pet` | 140-character drawing code, used with `species=custom` | |
+| `face` | on, off (animated face on custom pets) | on |
 | `color` | hex without #, e.g. ff8800 | species color |
 
 ![Pets](docs/pets.svg)
 
 ![all pets, changing every 2 seconds](docs/slideshow.svg)
+
+![Accessories](docs/accessories.svg)
 
 ![accessories](docs/accessories.svg)
 

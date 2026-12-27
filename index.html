@@ -6,53 +6,57 @@
 <title>pixel-pet builder</title>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/sprites.js" defer></script>
+<script src="/assets/editor.js" defer></script>
 <script src="/assets/app.js" defer></script>
 </head>
 <body>
-<header>
-  <h1>pixel-pet</h1>
-  <p>Pick a companion for your GitHub profile. Its mood follows your activity.</p>
-  <a href="https://github.com/7NullByte/pixel-pet">View on GitHub</a>
-</header>
+<header><h1>pixel-pet</h1><a href="https://github.com/7NullByte/pixel-pet">GitHub</a></header>
 <main>
   <section class="device" aria-label="Preview">
-    <div class="screen">
-      <img id="preview" alt="Preview of your pet">
-      <p id="status" role="status"></p>
+    <label>GitHub username<input id="user" maxlength="39" placeholder="octocat" autocomplete="off" spellcheck="false"></label>
+    <div class="screen"><img id="preview" alt="Preview of your pet"><p id="status" role="status"></p></div>
+    <div class="row" id="formats">
+      <button type="button" data-format="markdown" aria-pressed="true">Markdown</button>
+      <button type="button" data-format="html" aria-pressed="false">HTML</button>
+      <button type="button" data-format="url" aria-pressed="false">Link</button>
     </div>
-    <div class="buttons">
+    <textarea id="code" readonly rows="2" aria-label="Code to copy"></textarea>
+    <div class="row">
+      <button type="button" id="copy" class="main">Copy code</button>
       <button type="button" id="random">Surprise me</button>
       <button type="button" id="reset">Reset</button>
     </div>
-    <div class="output">
-      <div class="tabs" id="formats">
-        <button type="button" data-format="markdown" aria-pressed="true">Markdown</button>
-        <button type="button" data-format="html" aria-pressed="false">HTML</button>
-        <button type="button" data-format="url" aria-pressed="false">Link</button>
+  </section>
+  <section class="panel" aria-label="Settings">
+    <nav class="row" id="tabs">
+      <button type="button" data-tab="pets" aria-pressed="true">Pets</button>
+      <button type="button" data-tab="style" aria-pressed="false">Style</button>
+      <button type="button" data-tab="draw" aria-pressed="false">Draw your own</button>
+    </nav>
+    <div class="page" id="page-pets"><div class="pets" id="species"></div></div>
+    <div class="page" id="page-style" hidden>
+      <label>Pet name<input id="name" maxlength="16" placeholder="Byte"></label>
+      <h2>Theme</h2><div class="row" id="theme"></div>
+      <h2>Accessory</h2><div class="row" id="accessory"></div>
+      <h2>Pet color</h2>
+      <div class="row"><input type="color" id="color" aria-label="Pet color"><button type="button" id="defaultColor">Default color</button></div>
+      <label class="check"><input type="checkbox" id="stats"> Show level and stats</label>
+    </div>
+    <div class="page" id="page-draw" hidden>
+      <div class="row" id="brushes"></div>
+      <div id="grid" aria-label="Pixel grid, 14 by 10"></div>
+      <div class="row">
+        <button type="button" id="mirror" aria-pressed="true">Mirror</button>
+        <button type="button" id="fill" aria-pressed="false">Fill</button>
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="clear">Clear</button>
+        <select id="template" aria-label="Start from a pet"><option value="">Start from…</option></select>
       </div>
-      <textarea id="code" readonly rows="4" aria-label="Code to copy"></textarea>
-      <button type="button" id="copy">Copy code</button>
+      <label class="check"><input type="checkbox" id="face" checked> Add animated eyes and mouth</label>
+      <button type="button" id="use" class="main">Use my pet</button>
     </div>
   </section>
-  <section class="controls" aria-label="Settings">
-    <label class="field">GitHub username
-      <input id="user" maxlength="39" placeholder="octocat" autocomplete="off" spellcheck="false">
-    </label>
-    <label class="field">Pet name
-      <input id="name" maxlength="16" placeholder="Byte">
-    </label>
-    <fieldset><legend>Species</legend><div class="pets" id="species"></div></fieldset>
-    <fieldset><legend>Theme</legend><div class="chips" id="theme"></div></fieldset>
-    <fieldset><legend>Accessory</legend><div class="chips" id="accessory"></div></fieldset>
-    <fieldset><legend>Pet color</legend>
-      <div class="color">
-        <input type="color" id="color" value="#f4a259" aria-label="Custom pet color">
-        <button type="button" id="defaultColor">Use species color</button>
-      </div>
-    </fieldset>
-    <label class="switch"><input type="checkbox" id="stats" checked> Show level and stats</label>
-  </section>
 </main>
-<footer>Accessories appear after your pet hatches from the egg. Images refresh about once an hour.</footer>
 </body>
 </html>

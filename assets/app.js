@@ -5,7 +5,7 @@ const OPTIONS = {
   accessory: ["auto", "none", "bow", "crown", "glasses", "tophat",
     "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"],
 };
-const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on" };
+const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on" };
 const $ = (id) => document.getElementById(id);
 const state = { ...DEFAULTS };
 let format = "markdown";
@@ -15,13 +15,14 @@ function load() {
   const saved = new URLSearchParams(location.hash.slice(1));
   for (const key of Object.keys(DEFAULTS)) {
     const value = saved.get(key);
-    if (value !== null && (!OPTIONS[key] || OPTIONS[key].includes(value))) state[key] = value;
+    if (value !== null && (!OPTIONS[key] || OPTIONS[key].includes(value) || value === "custom")) state[key] = value;
   }
 }
 
 function buildUrl() {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(state)) {
+    if (state.species !== "custom" && (key === "pet" || key === "face")) continue;
     if (value && (key === "user" || key === "species" || value !== DEFAULTS[key])) params.set(key, value);
   }
   return `${location.origin}/api/pet?${params}`;
@@ -35,6 +36,7 @@ function sync() {
   $("color").value = state.color ? `#${state.color}` : "#f4a259";
   $("defaultColor").disabled = !state.color;
   $("stats").checked = state.stats === "on";
+  $("face").checked = state.face === "on";
 }
 
 function renderCode() {
@@ -65,16 +67,18 @@ function set(key, value) {
   refresh();
 }
 
+function thumbnail(name) {
+  const fills = { x: "#1f2328", o: COLORS[name], d: "#57606a", w: "#ffffff" };
+  const rects = [...SPRITES[name]].map((p, i) => fills[p] ? `<rect x="${i % 14}" y="${Math.floor(i / 14)}" width="1" height="1" fill="${fills[p]}"/>` : "");
+  return `<svg viewBox="0 0 14 10" aria-hidden="true">${rects.join("")}</svg>`;
+}
+
 for (const [key, values] of Object.entries(OPTIONS)) {
   for (const value of values) {
     const button = document.createElement("button");
     button.type = "button";
     button.dataset.value = value;
-    if (key === "species") {
-      const picture = document.createElement("span");
-      picture.style.setProperty("--img", `url(/examples/pet-${value}.svg)`);
-      button.append(picture);
-    }
+    if (key === "species") button.insertAdjacentHTML("beforeend", thumbnail(value));
     button.append(({ tophat: "top hat", partyhat: "party hat" })[value] || value);
     button.addEventListener("click", () => set(key, value));
     $(key).append(button);
@@ -94,6 +98,15 @@ $("color").addEventListener("input", (e) => set("color", e.target.value.slice(1)
 $("defaultColor").addEventListener("click", () => set("color", ""));
 $("stats").addEventListener("change", (e) => set("stats", e.target.checked ? "on" : "off"));
 $("reset").addEventListener("click", () => { Object.assign(state, DEFAULTS, { user: state.user }); refresh(); });
+$("face").addEventListener("change", (e) => set("face", e.target.checked ? "on" : "off"));
+for (const tab of $("tabs").children) {
+  tab.addEventListener("click", () => {
+    for (const other of $("tabs").children) {
+      other.setAttribute("aria-pressed", other === tab);
+      $(`page-${other.dataset.tab}`).hidden = other !== tab;
+    }
+  });
+}
 $("random").addEventListener("click", () => {
   for (const [key, values] of Object.entries(OPTIONS)) state[key] = values[Math.floor(Math.random() * values.length)];
   refresh();
@@ -117,4 +130,16 @@ $("copy").addEventListener("click", async () => {
 });
 
 load();
+const editor = createEditor(/^[.xodw]{140}$/.test(state.pet) ? state.pet : SPRITES.cat, (code) => {
+  if (state.species === "custom") set("pet", code);
+});
+for (const name of Object.keys(SPRITES)) $("template").add(new Option(name, name));
+$("template").addEventListener("change", (e) => {
+  if (e.target.value) editor.load(SPRITES[e.target.value]);
+  e.target.value = "";
+});
+$("use").addEventListener("click", () => {
+  state.species = "custom";
+  set("pet", editor.code());
+});
 refresh();

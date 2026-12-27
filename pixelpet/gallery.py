@@ -1,4 +1,4 @@
-import os
+import json, os
 from . import config, game
 from .font import pixel_text
 from .render import sprite, accessory, render
@@ -27,7 +27,14 @@ def canvas(name, height, body):
                 f'<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2" fill="#fff" opacity=".07"/></pattern></defs>'
                 f'<rect width="900" height="{height}" rx="20" fill="#241b3a"/><rect width="900" height="{height}" rx="20" fill="url(#d)"/>{body}</svg>')
 
+def export_sprites():
+    data = {name: "".join(rows).replace("#", "x") for name, (_, rows) in SPECIES.items()}
+    colors = {name: color for name, (color, _) in SPECIES.items()}
+    with open("assets/sprites.js", "w", encoding="utf-8") as f:
+        f.write(f"const SPRITES = {json.dumps(data)};\nconst COLORS = {json.dumps(colors)};\n")
+
 def build():
+    export_sprites()
     os.makedirs("docs", exist_ok=True)
     slideshow()
     for heading in HEADINGS:
