@@ -193,19 +193,4 @@ Messages are limited to 120 characters, one every 2 seconds. Links and profanity
 
 Positions and chat are deleted automatically after 90 seconds with nobody in the game. Your game pet is kept for 7 days after login. The XP of your README pet is not affected.
 
-### Server setup
-
-1. Create a GitHub OAuth App (Settings → Developer settings → OAuth Apps) with the callback URL `https://YOUR_DOMAIN/api/game`.
-2. Add these environment variables in Vercel:
-
-   | Variable | Value |
-   | --- | --- |
-   | `GITHUB_CLIENT_ID` | OAuth App client ID |
-   | `GITHUB_CLIENT_SECRET` | OAuth App client secret |
-   | `SESSION_SECRET` | long random text |
-   | `UPSTASH_REDIS_REST_URL` | Upstash REST URL, starts with `https://` |
-   | `UPSTASH_REDIS_REST_TOKEN` | Upstash REST token (not the read-only one) |
-
-3. Redeploy.
-
 To redraw the map after editing `tools/make_map.py`, install Pillow and run `python tools/make_map.py`.
