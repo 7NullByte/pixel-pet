@@ -2,7 +2,7 @@ const $ = (s) => document.querySelector(s);
 const canvas = $("canvas"), ctx = canvas.getContext("2d"), map = new Image();
 map.src = "assets/map.png";
 const me = { x: 800, y: 580 }, seen = new Map(), keys = new Set();
-let myName = "", target = null, bubbles = {}, localEmote = "", localEmoteUntil = 0;
+let myName = "", target = null, bubbles = {};
 const sprites = new Map();
 const view = { s: 1, x: 0, y: 0 };
 const MAP_W = 3344, MAP_H = 1884, VIEW_W = 1672, VIEW_H = 941, SPEED = 0.26;
@@ -66,10 +66,6 @@ async function sync() {
     if (!res.ok) $("#msg").textContent = (ERRORS[data.error] || "Server error " + res.status) + (data.code ? ` (${data.code})` : "");
     if (res.ok) {
       myName = data.me;
-      if (window.PixelPetLife) {
-        const mine = data.players[data.me];
-        window.PixelPetLife.init(mine && mine.name ? mine.name : data.me);
-      }
       for (const name of [...seen.keys()]) if (!data.players[name]) seen.delete(name);
       for (const [name, p] of Object.entries(data.players)) {
         seen.set(name, receive(name, p));
@@ -193,14 +189,8 @@ function pet(p, name, x, y) {
   if (!img) { img = new Image(); img.src = src; sprites.set(src, img); }
   const moving = Math.abs(x - (p.lx ?? x)) + Math.abs(y - (p.ly ?? y)) > 0.3;
   p.lx = x; p.ly = y;
-  const now = performance.now();
-  const hop = moving && Math.floor(now / 140) % 2 ? 4 : 0;
-  const idleBob = moving ? 0 : Math.round(Math.sin(now / 520 + (name.length % 5)) * 1.5);
-  if (img.complete && img.naturalWidth) ctx.drawImage(img, x - 36, y - 56 - hop - idleBob, 72, 56);
-  if (name === myName && localEmote && now < localEmoteUntil) {
-    ctx.font = "bold 18px monospace"; ctx.textAlign = "center";
-    ctx.fillStyle = "#ffd23f"; ctx.fillText(({ feed: "♥", play: "♪", pet: "♥", sleep: "Zz" })[localEmote] || "♥", x + 27, y - 82);
-  }
+  const hop = moving && Math.floor(performance.now() / 140) % 2 ? 4 : 0;
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, x - 36, y - 56 - hop, 72, 56);
   ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
   ctx.lineWidth = 4; ctx.strokeStyle = "#1f2328"; ctx.fillStyle = "#fff";
   const label = `${p.name} @${name}`;
@@ -218,11 +208,8 @@ function frame(now) {
   const ms = Math.min(now - last, 50), step = ms * SPEED; last = now;
   let vx = (keys.has("d") || keys.has("arrowright")) - (keys.has("a") || keys.has("arrowleft"));
   let vy = (keys.has("s") || keys.has("arrowdown")) - (keys.has("w") || keys.has("arrowup"));
-  if (vx || vy) {
-    target = null;
-    const magnitude = Math.hypot(vx, vy);
-    if (magnitude > 1) { vx /= magnitude; vy /= magnitude; }
-  } else if (target) {
+  if (vx || vy) target = null;
+  else if (target) {
     const dx = target.x - me.x, dy = target.y - me.y, d = Math.hypot(dx, dy);
     if (d < 4) target = null; else { vx = dx / d; vy = dy / d; }
   }
@@ -260,10 +247,6 @@ $("#form").addEventListener("submit", (e) => {
   if (!text) return $("#say").blur();
   $("#say").value = "";
   say(text);
-});
-window.addEventListener("pixelpet:emote", (event) => {
-  localEmote = event.detail;
-  localEmoteUntil = performance.now() + 1800;
 });
 requestAnimationFrame(frame);
 sync();
