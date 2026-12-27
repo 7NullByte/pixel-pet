@@ -32,7 +32,6 @@ def use_calendar(state, calendar, cfg, today):
     return refresh(state)
 
 def update(state, events, cfg, now):
-    """Apply a GitHub event batch once, ignoring malformed and future events."""
     known = state.get("seen", [])
     known = [value for value in known if isinstance(value, (str, int))] if isinstance(known, list) else []
     seen = {str(value) for value in known}
@@ -55,7 +54,6 @@ def update(state, events, cfg, now):
             created = parse(event["created_at"]).astimezone(now.tzinfo)
         except (KeyError, TypeError, ValueError, AttributeError):
             continue
-        # A future-dated event must not inflate activity or grant XP.
         if created > now:
             continue
 
