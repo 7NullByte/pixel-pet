@@ -5,7 +5,7 @@ class WorldTest(unittest.TestCase):
     def test_rules(self):
         for bad in ("kurwa", "K U R W A", "ch.u.j", "fuuuck", "sh1t"):
             self.assertIn("***", world.clean(bad), bad)
-        self.assertEqual(world.clean("siema, idziemy na most?"), "siema, idziemy na most?")
+        self.assertEqual(world.clean("hey, going to the bridge?"), "hey, going to the bridge?")
         self.assertEqual(world.clean("wejdz na http://x.y"), "wejdz na [link]")
         self.assertTrue(world.walkable(800, 580))
         self.assertFalse(world.walkable(800, 460))

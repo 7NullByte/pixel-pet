@@ -1,4 +1,3 @@
-"""Draws assets/map.png (original pixel art, 836x471 scaled 2x). Needs Pillow."""
 import math, random
 from PIL import Image, ImageDraw
 
@@ -17,7 +16,6 @@ def shadow(x, y, rx, ry):
     ImageDraw.Draw(layer).ellipse((x - rx, y - ry, x + rx, y + ry), fill=70)
     im.paste((30, 55, 45), (0, 0), layer)
 
-# meadow: soft patches and grass blades
 for _ in range(260):
     blob(R(0, W), R(0, H), R(8, 30), R(5, 16), pick(["#74b24e", "#7fbd55", "#72ae4d"]))
 for _ in range(2600):
@@ -25,7 +23,6 @@ for _ in range(2600):
     c = pick(["#5c9a44", "#98cc62", "#66a548"])
     d.line((x - 2, y - 2, x, y, x + 2, y - 3), fill=c)
 
-# roads with ragged earthy edges and rounded stones
 ROADS = [(376, -8, 424, 170), (-8, 216, 844, 264), (376, 330, 424, 480), (264, 150, 296, 220),
          (560, 148, 592, 220), (88, 178, 160, 208), (112, 200, 144, 220), (72, 260, 96, 346)]
 PLAZA = (300, 160, 500, 340)
@@ -37,14 +34,12 @@ for a, b, c, e in ROADS:
     for _ in range((c - a) * (e - b) // 130):
         x, y = R(a + 3, c - 6), R(b + 3, e - 5)
         blob(x, y, R(2, 4), R(1, 3), pick(["#e6cf9f", "#c9ab79", "#e0c794"]))
-# paved plaza in rings around the fountain
 for y in range(166, 334, 11):
     for x in range(306 + (y // 11 % 2) * 8, 488, 17):
         dx, dy = abs(x + 7 - 400), abs(y + 4 - 250)
         if max(dx - 52, 0) ** 2 + max(dy - 42, 0) ** 2 < 44 ** 2:
             d.rounded_rectangle((x, y, x + 14, y + 8), 3, fill=pick(["#e9dcc0", "#ddcdae", "#d3c2a3"]), outline="#b7a184")
 
-# winding river: sand, foam, two water depths
 def river(half, color):
     pts = [(690 + 11 * math.sin(y / 45), y) for y in range(-35, 520, 5)]
     d.polygon([(x - half, y) for x, y in pts] + [(x + half, y) for x, y in reversed(pts)], fill=color)
@@ -55,7 +50,6 @@ for _ in range(80):
     x, y = R(670, 706), R(0, H)
     d.line((x, y, x + 4, y - 1, x + 8, y), fill="#a9e0ee")
 
-# pond with lilies and pier
 blob(62, 372, 48, 34, "#b99a68"); blob(62, 372, 44, 30, "#d5f1ee")
 blob(62, 372, 41, 28, "#48aacd"); blob(58, 376, 28, 17, "#3592bf")
 for x, y in ((38, 366), (52, 388), (44, 380)):
@@ -64,7 +58,6 @@ d.rectangle((76, 340, 92, 378), fill="#b57d4c", outline=OUT)
 for y in range(346, 378, 6):
     d.line((77, y, 91, y), fill="#80522f")
 
-# bridge
 d.rectangle((648, 214, 734, 266), fill="#b57d4c")
 for x in range(648, 734, 8):
     d.line((x, 214, x, 266), fill="#80522f")
@@ -75,10 +68,10 @@ for y in (208, 260):
 
 def free(x, y, pad):
     boxes = ROADS + [PLAZA, (640, 0, 746, H), (10, 332, 116, 412), (80, 140, 184, 215), (222, 56, 338, 165),
-                     (516, 52, 636, 160), (108, 265, 232, 352), (445, 290, 630, 455), (226, 290, 296, 350)]
+                     (516, 52, 636, 160), (108, 265, 232, 352), (478, 290, 660, 455), (728, 40, 812, 170), (738, 290, 820, 345), (608, 165, 648, 212), (226, 290, 296, 350)]
     return not any(a - pad < x < c + pad and b - pad < y < e + pad for a, b, c, e in boxes)
 
-for _ in range(420):  # flowers in little clumps
+for _ in range(420):
     x, y = R(4, W - 4), R(4, H - 4)
     if free(x, y, 8):
         color = pick(["#fff4d6", "#ff8fb1", "#c9a0ff", "#ffcb47"])
@@ -87,7 +80,7 @@ for _ in range(420):  # flowers in little clumps
                 blob(x + ox + px, y + oy + py, 1, 1, color)
             d.point((x + ox, y + oy), fill="#d9822b")
 
-objects = []  # (base y, draw function), painted back to front
+objects = []
 
 def house(cx, base, roof, dark, light):
     def draw():
@@ -146,7 +139,7 @@ spots = []
 for _ in range(2500):
     x, y = R(8, W - 8), R(20, H + 20)
     edge = x < 70 or x > 744 or y < 80 or y > 420
-    if free(x, y - 12, 18) and all(abs(x - a) > 25 or abs(y - b) > 19 for a, b in spots) and (edge or random.random() < 0.08):
+    if free(x, y - 12, 18) and all(abs(x - a) > 30 or abs(y - b) > 23 for a, b in spots) and (edge or random.random() < 0.08):
         spots.append((x, y))
         tree(x, y)
 
@@ -166,16 +159,16 @@ def stall(x, color):
 stall(88, "#d65f4c"); stall(136, "#3f9c9a")
 
 def farm():
-    d.rounded_rectangle((462, 310, 610, 408), 6, fill="#8a5a3b", outline=OUT)
+    d.rounded_rectangle((492, 310, 640, 408), 6, fill="#8a5a3b", outline=OUT)
     for y in range(326, 405, 18):
-        d.line((468, y + 5, 604, y + 5), fill="#6d432c", width=4)
-        for x in range(478, 604, 18):
+        d.line((498, y + 5, 634, y + 5), fill="#6d432c", width=4)
+        for x in range(508, 634, 18):
             for ox in (-4, 4, 0):
                 blob(x + ox, y - abs(ox) // 2, 4, 4, "#4f9e48", "#2f6b3c")
             blob(x, y + 2, 2, 2, pick(["#ff8c3a", "#e5484d", "#ffd766"]))
     for y in (308, 412):
-        d.line((458, y - 5, 614, y - 5), fill="#c9935c", width=3)
-        for x in range(458, 615, 26):
+        d.line((488, y - 5, 644, y - 5), fill="#c9935c", width=3)
+        for x in range(488, 645, 26):
             d.rectangle((x - 2, y - 11, x + 2, y + 2), fill="#d29a60", outline=OUT)
 
 objects.append((300, farm))
@@ -200,7 +193,7 @@ def lamp(x, y):
         d.polygon([(x - 8, y - 39), (x, y - 47), (x + 9, y - 39)], fill="#3d405b")
     objects.append((y, draw))
 
-for spot in ((368, 154), (433, 154), (368, 376), (433, 376), (318, 180), (482, 180), (318, 326), (482, 326)):
+for spot in ((326, 190), (474, 190), (326, 318), (474, 318)):
     lamp(*spot)
 
 def bench(x, y):
@@ -225,15 +218,65 @@ def campfire():
         d.rounded_rectangle((x, 320, x + 16, 328), 4, fill="#9b6238", outline=OUT)
 
 objects.append((328, campfire))
+def windmill():
+    shadow(776, 160, 36, 8)
+    d.polygon([(748, 160), (756, 88), (788, 88), (796, 160)], fill="#f0ddb4", outline=OUT)
+    d.polygon([(750, 90), (772, 62), (794, 90)], fill="#d65f4c", outline=OUT)
+    d.rounded_rectangle((764, 136, 780, 160), 7, fill="#9b6238", outline=OUT)
+    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+        d.polygon([(772, 98), (772 + 34 * sx, 98 + 24 * sy), (772 + 24 * sx, 98 + 34 * sy)], fill="#fff4d6", outline=OUT)
+    blob(772, 98, 4, 4, "#80522f", OUT)
+
+def tent():
+    shadow(780, 336, 36, 7)
+    d.polygon([(746, 336), (778, 292), (812, 336)], fill="#e8874f", outline=OUT)
+    d.polygon([(766, 336), (778, 304), (790, 336)], fill="#5a3b35", outline=OUT)
+
+def well():
+    shadow(628, 204, 20, 6)
+    d.rectangle((614, 190, 642, 204), fill="#b9bdc9", outline=OUT)
+    for x in (616, 638):
+        d.rectangle((x, 170, x + 2, 190), fill="#80522f")
+    d.polygon([(608, 174), (628, 158), (648, 174)], fill="#a83f3c", outline=OUT)
+
+def bush(x, y):
+    def draw():
+        shadow(x + 2, y + 5, 11, 3)
+        for ox, oy, r in ((-6, 1, 6), (6, 1, 6), (0, -3, 8)):
+            blob(x + ox, y + oy, r, r, "#3f8450", "#2b5c42")
+        for _ in range(5):
+            blob(x + R(-8, 8), y + R(-7, 3), 1, 1, pick(["#e5484d", "#ffcb47", "#fff4d6"]))
+    objects.append((y + 7, draw))
+
+def rock(x, y):
+    def draw():
+        shadow(x + 2, y + 3, 8, 3)
+        blob(x, y, 7, 5, "#a9adbb", OUT)
+        blob(x - 2, y - 2, 3, 2, "#cfd3dd")
+    objects.append((y + 5, draw))
+
+objects += [(160, windmill), (336, tent), (204, well)]
+for i in range(400):
+    x, y = R(10, W - 10), R(10, H - 10)
+    if free(x, y, 14) and all(abs(x - a) > 26 or abs(y - b) > 40 for a, b in spots) and len(spots) < 400:
+        spots.append((x, y))
+        (bush if i % 3 else rock)(x, y)
+
 for _, draw in sorted(objects, key=lambda o: o[0]):
     draw()
-for x, y in ((688, 70), (699, 80), (686, 352)):  # ducks
+for x, y in ((688, 70), (699, 80), (686, 352)):
     blob(x, y, 7, 4, "#fff4d6", OUT); blob(x + 6, y - 5, 4, 4, "#fff4d6", OUT)
     d.rectangle((x + 10, y - 5, x + 13, y - 3), fill="#ff8c3a")
     d.point((x + 7, y - 6), fill=OUT)
-for x, y in ((24, 352), (20, 390), (102, 396), (660, 130), (720, 312), (662, 420)):  # reeds
+for x, y in ((24, 352), (20, 390), (102, 396), (660, 130), (720, 312), (662, 420)):
     for i in (-4, 0, 4):
         d.line((x + i, y, x + i, y - 11 - (i == 0) * 4), fill="#3d7a3a", width=2)
     d.rectangle((x - 1, y - 18, x + 1, y - 12), fill="#80522f")
+
+glow = Image.new("L", (W, H), 0)
+for x, y in ((326, 156), (474, 156), (326, 284), (474, 284), (260, 314)):
+    for r, alpha in ((30, 22), (20, 40), (11, 62)):
+        ImageDraw.Draw(glow).ellipse((x - r, y - r, x + r, y + r), fill=alpha)
+im.paste((255, 214, 120), (0, 0), glow)
 
 im.resize((W * 2, H * 2), Image.NEAREST).save("assets/map.png", optimize=True)

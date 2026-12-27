@@ -6,12 +6,12 @@ let myName = "", target = null, bubbles = {};
 const sprites = new Map();
 
 const ERRORS = {
-  readme: "Dodaj do README profilu (repo o nazwie Twojego loginu) link do peta: /api/pet?user=TWOJ_LOGIN",
-  pet: "Link do peta w README ma błędne parametry.",
-  redis: "Baza Redis odrzuca połączenie. Sprawdź URL i token REST w Vercel.",
-  login: "Zaloguj się ponownie, żeby wczytać swojego peta.",
-  oauth: "Logowanie się nie udało, spróbuj ponownie.",
-  setup: "Gra nie jest jeszcze skonfigurowana na serwerze.",
+  readme: "Add your pet link to your profile README (the repo named after your login): /api/pet?user=YOUR_LOGIN",
+  pet: "The pet link in your README has invalid parameters.",
+  redis: "The Redis database rejected the connection. Check the REST URL and token in Vercel.",
+  login: "Log in again to load your pet.",
+  oauth: "Login failed, please try again.",
+  setup: "The game is not configured on the server yet.",
 };
 const error = location.hash.split("error=")[1];
 if (ERRORS[error]) $("#msg").textContent = ERRORS[error];
@@ -22,7 +22,7 @@ async function sync() {
     const res = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json();
     $("#join").hidden = res.ok;
-    if (!res.ok) $("#msg").textContent = (ERRORS[data.error] || "Błąd serwera " + res.status) + (data.code ? ` (${data.code})` : "");
+    if (!res.ok) $("#msg").textContent = (ERRORS[data.error] || "Server error " + res.status) + (data.code ? ` (${data.code})` : "");
     if (res.ok) {
       myName = data.me;
       for (const name of [...seen.keys()]) if (!data.players[name]) seen.delete(name);
@@ -34,7 +34,7 @@ async function sync() {
     }
   } catch {
     $("#join").hidden = false;
-    $("#msg").textContent = "Brak odpowiedzi z serwera gry, ponawiam…";
+    $("#msg").textContent = "No response from the game server, retrying…";
   }
   setTimeout(sync, $("#join").hidden ? 1500 : 5000);
 }
@@ -59,12 +59,12 @@ async function say(text) {
       body: JSON.stringify({ x: Math.round(me.x), y: Math.round(me.y), say: text }) });
     const data = await res.json();
     if (res.ok && data.sent) return showChat(data);
-    problem = res.ok ? "za szybko, poczekaj 2 sekundy" : `błąd ${res.status} ${data.error || ""} ${data.code || ""}`;
+    problem = res.ok ? "too fast, wait 2 seconds" : `error ${res.status} ${data.error || ""} ${data.code || ""}`;
   } catch {
-    problem = "brak odpowiedzi serwera";
+    problem = "no response from the server";
   }
   $("#say").value = text;
-  $("#log").append(line("⚠ Nie wysłano: " + problem));
+  $("#log").append(line("⚠ Not sent: " + problem));
   $("#log").scrollTop = 1e6;
 }
 

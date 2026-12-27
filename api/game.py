@@ -9,13 +9,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from api.pet import settings
 from pixelpet import config, game, github, render, store, tz, world
 
+IDLE_SECONDS = 90
+
 def fetch(url, data=None, headers=None):
     req = urllib.request.Request(url, data, {"User-Agent": "pixel-pet", "Accept": "application/json", **(headers or {})})
     with urllib.request.urlopen(req, timeout=8) as r:
         return r.read().decode("utf-8", "replace")
 
 def join(code):
-    """OAuth code -> (login, pet). Raises ValueError with a message for the player."""
     token = json.loads(fetch("https://github.com/login/oauth/access_token", urlencode({
         "client_id": os.environ["GITHUB_CLIENT_ID"], "client_secret": os.environ["GITHUB_CLIENT_SECRET"],
         "code": code}).encode())).get("access_token")
@@ -58,6 +59,8 @@ def state(login, x, y):
     if world.walkable(x, y):
         store.command("HSET", "game:players", login,
                       json.dumps({"name": pet["name"], "v": pet["v"], "x": x, "y": y, "t": now}))
+    for key in ("game:players", "game:chat"):
+        store.command("EXPIRE", key, IDLE_SECONDS)
     flat = store.command("HGETALL", "game:players") or []
     players = {}
     for name, raw in zip(flat[::2], flat[1::2]):
@@ -121,7 +124,7 @@ class handler(BaseHTTPRequestHandler):
         except OSError:
             return self.reply(302, headers=[("Location", "/game.html#error=oauth")])
         try:
-            store.command("SET", "game:pet:" + login, json.dumps(pet))
+            store.command("SET", "game:pet:" + login, json.dumps(pet), "EX", 7 * 86400)
         except store.StoreError:
             return self.reply(302, headers=[("Location", "/game.html#error=redis")])
         session = world.sign(login, os.environ["SESSION_SECRET"])
@@ -130,7 +133,6 @@ class handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.configured():
             return self.reply(503, {"error": "setup"})
-        # JSON content type cannot be sent cross-site without a CORS preflight
         if self.headers.get("Content-Type") != "application/json":
             return self.reply(415)
         try:

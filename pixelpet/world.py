@@ -1,4 +1,3 @@
-"""Rules of the multiplayer map: chat filter, walkable ground, README check, sessions."""
 import base64, hashlib, hmac, html, re, time, unicodedata
 from urllib.parse import parse_qs, urlsplit
 
@@ -7,7 +6,7 @@ BAD = ("kurw", "chuj", "huj", "pierdol", "pierdal", "jeb", "pizd", "cwel", "szma
        "fuck", "shit", "bitch", "cunt", "nigg", "fagg", "porn", "whore")
 
 def walkable(x, y):
-    if ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 < 1:  # fountain
+    if ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 < 1:
         return False
     return any(a <= x <= c and b <= y <= d for a, b, c, d in WALK)
 
@@ -17,16 +16,13 @@ def normal(word):
     return re.sub(r"(.)\1+", r"\1", word)
 
 def clean(text):
-    """Returns the message with links removed and profanity replaced by stars."""
     text = " ".join(str(text).split())[:120]
     text = re.sub(r"(?i)(https?://|www\.)\S+|\b\S+\.(com|pl|net|org|gg|io|xyz)\b\S*", "[link]", text)
-    # letters typed one by one ("k u r w a") are checked as one word
     text = re.sub(r"(?<!\S)(?:\S[ .\-_]){2,}\S(?!\S)", lambda m: re.sub(r"[ .\-_]", "", m[0]), text)
     bad = [normal(b) for b in BAD]
     return " ".join("***" if any(b in normal(w) for b in bad) else w for w in text.split())
 
 def pet_link(readme, login):
-    """Query of the player's own pet link in the profile README, or None."""
     for url in re.findall(r"https?://[^\s\"')<>]+/api/pet\?[^\s\"')<>]+", html.unescape(readme)):
         q = {k: v[0] for k, v in parse_qs(urlsplit(url).query).items()}
         if q.get("user", "").lower() == login.lower():
