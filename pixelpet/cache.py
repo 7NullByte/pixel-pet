@@ -3,7 +3,6 @@ from functools import wraps
 
 
 def cached(seconds, size=256):
-    """Small thread-safe TTL cache with bounded memory usage."""
     def wrap(fn):
         items, lock = {}, threading.Lock()
 
@@ -20,7 +19,6 @@ def cached(seconds, size=256):
             value = fn(*args)
             if value is not None:
                 with lock:
-                    # Remove expired entries before evicting a live one.
                     for key, (expires, _) in list(items.items()):
                         if expires <= now:
                             items.pop(key, None)
