@@ -9,6 +9,9 @@ ACHIEVEMENTS = {
     "streak30": lambda s: s["streak"] >= 30,
     "xp1000": lambda s: s["xp"] >= 1000,
     "releaser": lambda s: s["releases"] >= 1,
+    "night": lambda s: s.get("night", 0) >= 10,
+    "weekend": lambda s: s.get("weekend", 0) >= 20,
+    "explorer": lambda s: s.get("repos", 0) >= 5,
 }
 
 def new_state():
@@ -41,6 +44,9 @@ def update(state, events, cfg, now):
     while day in days:
         streak, day = streak + 1, day - timedelta(days=1)
     state["streak"] = streak
+    state["night"] = sum(t.hour < 5 for t in times)
+    state["weekend"] = sum(t.weekday() >= 5 for t in times)
+    state["repos"] = len({e["repo"]["name"] for e in events if "repo" in e})
     state["mood"] = next((m for m, need in sorted(cfg["mood_thresholds"].items(), key=lambda x: -x[1])
                           if state["week"] >= need), "sleep")
     return refresh(state)

@@ -1,5 +1,6 @@
 from html import escape
 from .font import pixel_text
+from datetime import datetime, timezone
 from .sprites import SPECIES, EGG, FACES
 
 THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#24292f", "#d0d7de"),
@@ -11,7 +12,7 @@ MOODS = {"excited": ("#ff6ac1", 0.4, "translateY(-14px)"), "happy": ("#7ee787", 
          "sad": ("#6e9bd1", 2.5, "translateY(3px)"), "sleep": ("#8b949e", 3.5, "translateY(2px)")}
 TEXT = {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad",
         "sleep": "sleeping", "level": "Level", "streak": "Day streak", "week": "7-day activity"}
-ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀"}
+ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀", "night": "🦉", "weekend": "🏖️", "explorer": "🧭"}
 HEART = "M0 4q0-5 5-5t5 4q0-4 5-4t5 5q0 5-10 12Q0 9 0 4z"
 
 def effects(mood):
@@ -48,6 +49,10 @@ def sprite(state, cfg):
                   for y, row in enumerate(grid) for x, c in enumerate(row) if c != ".")
     if stage == "egg":
         return out
+    if cfg["face"] == "on" and mood != "sleep":
+        out += '<g class="lid">' + "".join(
+            f'<rect x="{left + x * size}" y="{top + y * size}" width="{size}" height="{size}" fill="{color}"/>'
+            for y, xs in FACES[mood][0] if y == 4 for x in xs) + "</g>"
     wear = cfg["accessory"]
     if wear == "auto":
         wear = {"adult": "bow", "legend": "crown"}.get(stage, "none")
@@ -80,7 +85,26 @@ def accessory(wear, left, top, size):
     }
     return extra.get(wear, "")
 
-def render(state, cfg):
+def season(now):
+    out = ""
+    if now.month in (12, 1, 2):
+        out += "".join(f'<circle class="snow" style="animation-delay:-{i * .7}s" cx="{12 + i * 23}" cy="8" r="2" fill="#cfe8ff"/>' for i in range(8))
+    if now.month == 10:
+        out += '<text x="12" y="168" style="font-size:22px">🎃</text>'
+    if now.hour >= 22 or now.hour < 6:
+        out += '<text x="162" y="24" style="font-size:16px">🌙</text>'
+    return out
+
+def next_goal(state):
+    for key, field, goal, label in (("streak7", "streak", 7, "7-day streak"), ("xp1000", "xp", 1000, "1000 XP"),
+                                    ("streak30", "streak", 30, "30-day streak")):
+        if key not in state["achievements"]:
+            return f"next: {label} {min(99, 100 * state[field] // goal)}%"
+    return ""
+
+def render(state, cfg, now=None):
+    now = now or datetime.now(timezone.utc)
+    hide = set(cfg.get("hide", "").split(","))
     bg, fg, line = THEMES[cfg["theme"]]
     t, (accent, speed, move) = TEXT, MOODS[state["mood"]]
     level = state["level"]
@@ -89,20 +113,30 @@ def render(state, cfg):
     badges = " ".join(ICONS[a] for a in state["achievements"] if a in ICONS)
     width = 480 if cfg["stats"] == "on" else 190
     name = str(cfg["name"])
-    lines = [(60, t[state["mood"]]), (86, f'{t["level"]} {level} · XP {state["xp"]}/{high}'),
-             (124, f'{t["streak"]}: {state["streak"]}'), (144, f'{t["week"]}: {state["week"]}')]
-    panel = (pixel_text(200, 38, name, 3 if len(name) <= 14 else 2, fg)
-             + "".join(pixel_text(200, y, text, 2, fg) for y, text in lines)
-             + f'<rect x="200" y="94" width="240" height="8" fill="{line}"/>'
-             + f'<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>'
-             + f'<text x="200" y="167">{badges}</text>')
+    level_text = " · ".join(x for k, x in (("level", f'{t["level"]} {level}'), ("xp", f'XP {state["xp"]}/{high}')) if k not in hide)
+    lines = [(k, y, x) for k, y, x in (("mood", 60, t[state["mood"]]), ("level", 86, level_text),
+             ("streak", 124, f'{t["streak"]}: {state["streak"]}'), ("week", 144, f'{t["week"]}: {state["week"]}'))
+             if x and (k == "level" or k not in hide)]
+    panel = "".join(pixel_text(200, y, x, 2, fg) for _, y, x in lines)
+    if "name" not in hide:
+        panel += pixel_text(200, 38, name, 3 if len(name) <= 14 else 2, fg)
+    if "xp" not in hide:
+        panel += (f'<rect x="200" y="94" width="240" height="8" fill="{line}"/>'
+                  f'<rect x="200" y="94" width="{bar}" height="8" fill="{accent}"/>')
+    if "achievements" not in hide:
+        panel += f'<text x="200" y="167">{badges}</text>'
+    if "progress" not in hide:
+        panel += pixel_text(340, 166, next_goal(state), 1, fg)
+    extras = ("" if "effects" in hide else effects(state["mood"])) + ("" if "season" in hide else season(now))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width * 2}" height="360" viewBox="0 0 {width} 180">
 <title>{escape(str(cfg["name"]))}</title>
 <style>text{{font:13px monospace;fill:{fg}}}.n{{font-size:20px;font-weight:bold}}
 .pet{{animation:move {speed}s ease-in-out infinite}}.fx{{animation:blink 1.6s infinite}}
+.lid{{opacity:0;animation:lid 4s step-end infinite}}@keyframes lid{{92%{{opacity:1}}96%{{opacity:0}}}}
+.snow{{animation:fall 5s linear infinite}}@keyframes fall{{to{{transform:translateY(160px)}}}}
 @keyframes move{{50%{{transform:{move}}}}}@keyframes blink{{50%{{opacity:.25}}}}</style>
 <rect x="1" y="1" width="{width - 2}" height="178" rx="12" fill="{bg}" stroke="{line}"/>
-<g class="pet" shape-rendering="crispEdges">{sprite(state, cfg)}</g>{effects(state["mood"])}
+<g class="pet" shape-rendering="crispEdges">{sprite(state, cfg)}</g>{extras}
 {panel if cfg["stats"] == "on" else ""}
 </svg>
 '''

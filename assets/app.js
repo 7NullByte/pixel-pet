@@ -5,7 +5,7 @@ const OPTIONS = {
   accessory: ["auto", "none", "bow", "crown", "glasses", "tophat",
     "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle"],
 };
-const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on" };
+const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on", hide: "", vs: "" };
 const $ = (id) => document.getElementById(id);
 const state = { ...DEFAULTS };
 let format = "markdown";
@@ -15,7 +15,7 @@ function load() {
   const saved = new URLSearchParams(location.hash.slice(1));
   for (const key of Object.keys(DEFAULTS)) {
     const value = saved.get(key);
-    if (value !== null && (!OPTIONS[key] || OPTIONS[key].includes(value) || value === "custom")) state[key] = value;
+    if (value !== null && (!OPTIONS[key] || OPTIONS[key].includes(value) || value === "custom" || value === "auto")) state[key] = value;
   }
 }
 
@@ -37,6 +37,9 @@ function sync() {
   $("defaultColor").disabled = !state.color;
   $("stats").checked = state.stats === "on";
   $("face").checked = state.face === "on";
+  $("auto").checked = state.species === "auto";
+  $("vs").value = state.vs;
+  for (const box of document.querySelectorAll("[data-hide]")) box.checked = !state.hide.split(",").includes(box.dataset.hide);
 }
 
 function renderCode() {
@@ -143,3 +146,21 @@ $("use").addEventListener("click", () => {
   set("pet", editor.code());
 });
 refresh();
+
+// extra options: auto pet, battle, visibility
+(() => {
+  const names = ["name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season"];
+  const box = document.createElement("div");
+  box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> Pet from my top language</label>'
+    + '<label>Battle with<input id="vs" maxlength="39" placeholder="username"></label><h2>Show</h2>'
+    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> ${n}</label>`).join("");
+  $("stats").closest("label").after(box);
+  box.addEventListener("change", () => {
+    if ($("auto").checked) state.species = "auto";
+    else if (state.species === "auto") state.species = "cat";
+    state.vs = $("vs").value.trim();
+    state.hide = [...box.querySelectorAll("[data-hide]")].filter((i) => !i.checked).map((i) => i.dataset.hide).join(",");
+    refresh();
+  });
+  sync();
+})();

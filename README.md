@@ -44,7 +44,24 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 | `name` | up to 16 characters | Byte |
 | `pet` | 140-character drawing code, used with `species=custom` | |
 | `face` | on, off (animated face on custom pets) | on |
+| `hide` | comma list: name, mood, level, xp, streak, week, achievements, progress, effects, season | |
+| `species=auto` | pet picked from your most used language | |
+| `vs` | second username, shows a battle card | |
+| `team` | `ORG` or `OWNER/REPO`, one shared pet (instead of `user`) | |
 | `color` | hex without #, e.g. ff8800 | species color |
+
+**GitHub Action** (no dependency on the hosted server):
+
+```yaml
+- uses: 7NullByte/pixel-pet@main
+  with:
+    query: user=YOUR_USERNAME&species=auto
+    output: pet.svg
+```
+
+Commit the generated file in a later step.
+
+**Saved progress (self-hosting):** set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 
 ![Pets](docs/title-pets.svg)
 

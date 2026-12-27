@@ -4,20 +4,46 @@ from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pixelpet import config, game, github
+from pixelpet import config, game, github, store
 from pixelpet.render import render
+
+def card(q, fetch):
+    user, team = q.get("user", ""), q.get("team", "")
+    if team:
+        if not re.fullmatch(r"[A-Za-z0-9-]{1,39}(/[A-Za-z0-9_.-]{1,100})?", team) or team.endswith(("/.", "/..")):
+            raise ValueError("team: use ORG or OWNER/REPO")
+        source = ("repos/" if "/" in team else "orgs/") + team
+    elif re.fullmatch(r"[A-Za-z0-9-]{1,39}", user):
+        source = user
+    else:
+        raise ValueError("Add ?user=YOUR_USERNAME")
+    color = q.get("color", "").lstrip("#")
+    cfg = {**config.DEFAULTS,
+           **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face", "hide") if k in q},
+           "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""}
+    if cfg["species"] == "auto":
+        cfg["species"] = "cat" if team else github.pet_for_language(user)
+    cfg = config.validate(cfg)
+    events = fetch(source)
+    state = store.load(source) or game.new_state()
+    state = game.update(state, events, cfg, datetime.now(timezone.utc))
+    store.save(source, state)
+    return render(state, cfg)
 
 def build(query, fetch=github.fetch_events):
     q = {k: v[0] for k, v in parse_qs(query).items()}
-    user = q.get("user", "")
-    if not re.fullmatch(r"[A-Za-z0-9-]{1,39}", user):
-        raise ValueError("Add ?user=YOUR_USERNAME")
-    color = q.get("color", "").lstrip("#")
-    cfg = config.validate({**config.DEFAULTS,
-                           **{k: q[k] for k in ("species", "theme", "accessory", "stats", "pet", "face") if k in q},
-                           "name": q.get("name", "Byte")[:16], "color": "#" + color if color else ""})
-    state = game.update(game.new_state(), fetch(user), cfg, datetime.now(timezone.utc))
-    return render(state, cfg)
+    if not q.get("vs"):
+        return card(q, fetch)
+    left = card(q, fetch)
+    right = card({**q, "user": q["vs"], "name": q["vs"], "team": ""}, fetch)
+    for a, b in ((".pet{", ".pet2{"), ('class="pet"', 'class="pet2"'), ("animation:move ", "animation:move2 "),
+                 ("@keyframes move{", "@keyframes move2{")):
+        right = right.replace(a, b)
+    w = int(re.search(r'viewBox="0 0 (\d+)', left)[1])
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{4 * w}" height="360" viewBox="0 0 {2 * w} 180">'
+            + left.replace("<svg ", f'<svg x="0" ', 1).replace(f'width="{2 * w}" height="360"', f'width="{w}" height="180"', 1)
+            + right.replace("<svg ", f'<svg x="{w}" ', 1).replace(f'width="{2 * w}" height="360"', f'width="{w}" height="180"', 1)
+            + "</svg>")
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
