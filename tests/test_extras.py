@@ -7,7 +7,7 @@ EV = [{"id": "1", "type": "PushEvent", "created_at": "2026-12-27T02:00:00Z"}]
 
 class ExtrasTest(unittest.TestCase):
     def test_hide_battle_team(self):
-        for q in ("user=a&hide=achievements,xp,season", "user=a&vs=b", "user=a&vs=b&stats=off", "team=o/r"):
+        for q in ("user=a&hide=achievements,progress,xp,season", "user=a&vs=b", "user=a&vs=b&stats=off", "team=o/r"):
             xml.dom.minidom.parseString(build(q, fetch=lambda u: EV))
         for q in ("user=a&hide=zzz", "team=../x", "team=o/.."):
             with self.assertRaises(ValueError):
@@ -28,10 +28,13 @@ class NewFeaturesTest(unittest.TestCase):
                   "species=bee&accessory=shades", "accessory=eyepatch&theme=sunset"):
             xml.dom.minidom.parseString(build("user=a&" + q, fetch=lambda u: EV))
 
-    def test_review_achievement(self):
-        events = [dict(EV[0], id=str(i), type="PullRequestReviewEvent") for i in range(10)]
-        state = game.update(game.new_state(), events, config.DEFAULTS, datetime.fromisoformat("2026-12-27T12:00:00+00:00"))
-        self.assertIn("reviewer", state["achievements"])
+    def test_every_accessory_has_a_drawing(self):
+        for wear in ("bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap",
+                     "monocle", "wizard", "santa", "shades", "eyepatch"):
+            svg = build(f"demo=adult&accessory={wear}", fetch=lambda u: EV)
+            xml.dom.minidom.parseString(svg)
+            for round_shape in ("<circle", "<ellipse", "<text", "rx="):
+                self.assertNotIn(round_shape, svg)
 
 class CalendarTest(unittest.TestCase):
     def test_week_and_streak(self):

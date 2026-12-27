@@ -35,7 +35,8 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 - 26 species, 9 themes, 15 accessories
 - evolution and mood preview in the builder, SVG download
 - 6 animated moods driven by your last 7 days
-- XP, levels, evolution, day streaks and achievements
+- XP, levels, evolution and day streaks
+- pixel art only: every accessory is its own SVG in `assets/accessories/`
 - draw your own pet pixel by pixel in the builder
 - compact mode with `stats=off`
 
@@ -59,7 +60,7 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 | `stats` | on, off | on |
 | `pet` | 140-character drawing code, used with `species=custom` | |
 | `face` | on, off (animated face on custom pets) | on |
-| `hide` | comma list: name, mood, level, xp, streak, week, achievements, progress, effects, season | |
+| `hide` | comma list: name, mood, level, xp, streak, week, effects, season | |
 | `species=auto` | picks a pet from your most used language | |
 | `vs` | second username, shows a battle card | |
 | `team` | `ORG` or `OWNER/REPO`, one shared pet (instead of `user`) | |
@@ -123,21 +124,6 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 | Legend | 10 | crown |
 
 **XP per event:** release 40, pull request 25, review 15, push 10, issue 8, new branch or repo 5, comment 3, other 1.
-
-| Achievement | How to get it |
-|---|---|
-| 🐣 | reach level 2 |
-| 🔥 | 7-day streak |
-| ☄️ | 30-day streak |
-| 💎 | earn 1000 XP |
-| 🚀 | publish your first release |
-| 🦉 | 10 recent events between midnight and 5:00 |
-| 🏖️ | 20 recent events on weekends |
-| 🧭 | recent activity in 5 repositories |
-| 🔍 | 10 recent pull request reviews |
-| 🔀 | 10 recent pull request events |
-| 👑 | reach level 10 |
-| 🏆 | 100-day streak |
 
 ## FAQ
 

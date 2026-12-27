@@ -1,8 +1,9 @@
 :root{--night:#241b3a;--panel:#30254d;--shell:#ffd23f;--ink:#1b1430;--paper:#fff7e0;--pink:#ff5c8a;color-scheme:dark}
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0;border-radius:0!important}
+img{image-rendering:pixelated}
 [hidden]{display:none!important}
 body{min-height:100vh;padding:20px;font:17px/1.35 "Pixelify Sans",system-ui,sans-serif;color:var(--paper);
-  background:var(--night) radial-gradient(#ffffff12 2px,transparent 2px) 0 0/24px 24px}
+  background:var(--night) conic-gradient(at 4px 4px,transparent 75%,#ffffff1a 0) 0 0/24px 24px}
 header,main{max-width:1100px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:20px}
 h1{font-size:40px;line-height:1;color:var(--shell);text-shadow:3px 3px 0 var(--ink)}
@@ -34,11 +35,11 @@ button[aria-pressed=true]{background:var(--ink);color:var(--shell);border-color:
 label{font-weight:700}
 label input:not([type=checkbox]){display:block;width:100%;margin-top:4px}
 input#user{width:100%;font-size:20px}
-textarea{width:100%;resize:vertical;font:13px/1.5 ui-monospace,monospace;word-break:break-all}
+textarea{width:100%;resize:vertical;font-size:14px;line-height:1.5;word-break:break-all}
 input[type=color]{width:64px;padding:2px}
 input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--pink)}
 .check{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}
-.hint{font:14px/1.5 system-ui,sans-serif;opacity:.85}
+.hint{font-size:15px;line-height:1.5;opacity:.85}
 .pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
 .pets button{padding:8px 2px;font-size:15px}
 .pets svg{display:block;margin:0 auto 4px;width:56px;height:40px;shape-rendering:crispEdges}
@@ -55,7 +56,7 @@ summary{cursor:pointer;padding:8px 0;font-weight:700}
 @media (min-width:821px) and (min-height:900px){.side{position:sticky;top:20px}}
 @media (max-width:820px){body{padding:12px}main{display:flex;flex-direction:column;align-items:stretch}.side{display:contents}.export{order:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-footer{max-width:1100px;margin:24px auto 0;text-align:center;font:14px/1.5 system-ui,sans-serif;opacity:.75}
+footer{max-width:1100px;margin:24px auto 0;text-align:center;font-size:15px;line-height:1.5;opacity:.75}
 header>div{flex:1}
 .logo{flex:none;width:64px;height:64px}
 @media (max-width:820px){.logo{width:48px;height:48px}}

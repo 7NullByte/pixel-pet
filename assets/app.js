@@ -185,7 +185,7 @@ $("copy").addEventListener("click", async () => {
 
 // extra options: auto pet, battle, visibility
 (() => {
-  const names = ["name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season"];
+  const names = ["name", "mood", "level", "xp", "streak", "week", "effects", "season"];
   const box = document.createElement("div");
   box.className = "extras";
   box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> <span>Pet from my top language</span></label>'

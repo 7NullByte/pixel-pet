@@ -4,7 +4,8 @@ from .sprites import SPECIES
 DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on", "pet": "", "face": "on", "hide": "",
             "mood_thresholds": {"excited": 40, "happy": 15, "ok": 6, "bored": 3, "sad": 1}}
 
-HIDEABLE = ("name", "mood", "level", "xp", "streak", "week", "achievements", "progress", "effects", "season")
+HIDEABLE = ("name", "mood", "level", "xp", "streak", "week", "effects", "season")
+RETIRED = ("achievements", "progress")  # ignored, so that old links keep working
 
 def validate(cfg):
     for key, allowed in (("species", (*SPECIES, "custom")), ("face", ("on", "off")), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro")),
@@ -17,7 +18,7 @@ def validate(cfg):
     if cfg["species"] == "custom" and not re.fullmatch("[.xodw]{140}", cfg["pet"]):
         raise ValueError("pet: draw your pet in the builder to get a valid code")
     hidden = set(filter(None, cfg["hide"].split(",")))
-    if hidden - set(HIDEABLE):
+    if hidden - set(HIDEABLE) - set(RETIRED):
         raise ValueError(f"hide: allowed values are {HIDEABLE}")
     color = cfg["color"]
     if color and not re.fullmatch("#[0-9a-fA-F]{6}", color):

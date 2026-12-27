@@ -24,8 +24,8 @@ def title(x, y, text, size):
 def canvas(name, height, body):
     with open(f"docs/{name}.svg", "w", encoding="utf-8") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}" viewBox="0 0 900 {height}">'
-                f'<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="2" fill="#fff" opacity=".07"/></pattern></defs>'
-                f'<rect width="900" height="{height}" rx="20" fill="#241b3a"/><rect width="900" height="{height}" rx="20" fill="url(#d)"/>{body}</svg>')
+                f'<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><rect x="10" y="10" width="4" height="4" fill="#fff" opacity=".07"/></pattern></defs>'
+                f'<rect width="900" height="{height}" fill="#241b3a"/><rect width="900" height="{height}" fill="url(#d)"/>{body}</svg>')
 
 def logo(x, y, scale):
     with open("assets/logo.svg", encoding="utf-8") as f:
@@ -52,7 +52,7 @@ def build():
         for i, w in enumerate(WEAR)))
     steps = [("1. You code", "push, review, release"), ("2. We count", "public events only"), ("3. Pet reacts", "mood, XP, level")]
     canvas("how-it-works", 130, "".join(
-        f'<rect x="{25 + i * 295}" y="25" width="260" height="80" rx="12" fill="#30254d"/>'
+        f'<rect x="{25 + i * 295}" y="25" width="260" height="80" fill="#30254d"/>'
         + label(155 + i * 295, 60, a, 2, "#ffd23f") + label(155 + i * 295, 88, b, 2)
         for i, (a, b) in enumerate(steps)))
 def slideshow():
