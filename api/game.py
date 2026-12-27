@@ -115,20 +115,20 @@ class handler(BaseHTTPRequestHandler):
                 {"client_id": os.environ["GITHUB_CLIENT_ID"], "state": nonce})
             return self.reply(302, headers=[("Location", url), self.set_cookie("oauth", nonce, 600)])
         if not q.get("code") or not q.get("state") or q["state"] != self.cookie("oauth"):
-            return self.reply(302, headers=[("Location", "/game.html#error=oauth")])
+            return self.reply(302, headers=[("Location", "/game#error=oauth")])
         try:
             login, pet = join(q["code"])
         except ValueError as e:
             reason = "readme" if str(e) == "readme" else "pet"
-            return self.reply(302, headers=[("Location", "/game.html#error=" + reason)])
+            return self.reply(302, headers=[("Location", "/game#error=" + reason)])
         except OSError:
-            return self.reply(302, headers=[("Location", "/game.html#error=oauth")])
+            return self.reply(302, headers=[("Location", "/game#error=oauth")])
         try:
             store.command("SET", "game:pet:" + login, json.dumps(pet), "EX", 7 * 86400)
         except store.StoreError:
-            return self.reply(302, headers=[("Location", "/game.html#error=redis")])
+            return self.reply(302, headers=[("Location", "/game#error=redis")])
         session = world.sign(login, os.environ["SESSION_SECRET"])
-        self.reply(302, headers=[("Location", "/game.html"), self.set_cookie("session", session, 7 * 86400)])
+        self.reply(302, headers=[("Location", "/game"), self.set_cookie("session", session, 7 * 86400)])
 
     def do_POST(self):
         if not self.configured():

@@ -141,6 +141,9 @@ Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ 
 api/pet.py        HTTP endpoint
 pixelpet/         game logic, sprites, SVG renderer
 index.html        pet builder page
+game.html         multiplayer game page (served as /game)
+api/game.py       game endpoint: login, positions, chat, pet sprite
+tools/make_map.py draws the game map
 assets/           builder styles and script
 tests/            unit tests
 ```
@@ -158,9 +161,51 @@ python -m pixelpet
 
 ## Pet World (multiplayer)
 
-Play with your pet on a shared map: `/game.html`. To join, your profile README must contain your own `/api/pet?user=YOUR_LOGIN` link.
+Walk around a shared village with your own pet and chat with other players: **[7petpixel.vercel.app/game](https://7petpixel.vercel.app/game)**
 
-Server setup:
-1. Create a GitHub OAuth App (Settings → Developer settings → OAuth Apps), callback URL `https://YOUR_DOMAIN/api/game`.
-2. Add `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET` (long random text), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` to the environment.
+### How to join
+
+1. Add your pet to your profile README (the repository named after your login). The link must contain your own login:
+
+   ```markdown
+   ![pixel-pet](https://7petpixel.vercel.app/api/pet?user=YOUR_LOGIN&species=fox&name=Byte)
+   ```
+
+2. Open the game and choose **Log in with GitHub**.
+3. Your pet appears on the map with the species, color, accessory, custom drawing and name from that link. Log in again after you change them.
+
+### Controls
+
+| Action | Input |
+| --- | --- |
+| Walk | WASD, arrow keys, or click / tap on the map |
+| Write a message | Enter |
+| Send | Enter or the Send button |
+| Leave the chat box | Esc |
+
+### The world
+
+The map fills the browser window and the camera follows your pet. You can walk on the roads, the plaza, the bridge, the market square and the pier.
+
+Messages are limited to 120 characters, one every 2 seconds. Links and profanity are filtered.
+
+### Data
+
+Positions and chat are deleted automatically after 90 seconds with nobody in the game. Your game pet is kept for 7 days after login. The XP of your README pet is not affected.
+
+### Server setup
+
+1. Create a GitHub OAuth App (Settings → Developer settings → OAuth Apps) with the callback URL `https://YOUR_DOMAIN/api/game`.
+2. Add these environment variables in Vercel:
+
+   | Variable | Value |
+   | --- | --- |
+   | `GITHUB_CLIENT_ID` | OAuth App client ID |
+   | `GITHUB_CLIENT_SECRET` | OAuth App client secret |
+   | `SESSION_SECRET` | long random text |
+   | `UPSTASH_REDIS_REST_URL` | Upstash REST URL, starts with `https://` |
+   | `UPSTASH_REDIS_REST_TOKEN` | Upstash REST token (not the read-only one) |
+
 3. Redeploy.
+
+To redraw the map after editing `tools/make_map.py`, install Pillow and run `python tools/make_map.py`.
