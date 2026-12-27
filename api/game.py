@@ -1,4 +1,4 @@
-import json, os, re, secrets, sys, time, urllib.request
+import json, os, random, re, secrets, sys, time, urllib.request
 from datetime import datetime
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler
@@ -50,18 +50,23 @@ def sprite_svg(pet):
             f'viewBox="{left - 2 * size} {top - 4 * size} {18 * size} {14 * size}" shape-rendering="crispEdges">'
             f'<style>.lid{{opacity:0}}</style>{body}</svg>')
 
-def state(login, x, y):
+def trail(points):
+    return [[int(n), int(x), int(y)] for n, x, y in points[-25:] if world.walkable(int(x), int(y))]
+
+def state(login, x, y, path=()):
     now = time.time()
     pet = store.command("GET", "game:pet:" + login)
     pet = json.loads(pet) if pet else {}
     if "cfg" not in pet:
         return None
+    commands = []
     if world.walkable(x, y):
-        store.command("HSET", "game:players", login,
-                      json.dumps({"name": pet["name"], "v": pet["v"], "x": x, "y": y, "t": now}))
-    for key in ("game:players", "game:chat"):
-        store.command("EXPIRE", key, IDLE_SECONDS)
-    flat = store.command("HGETALL", "game:players") or []
+        entry = {"name": pet["name"], "v": pet["v"], "x": x, "y": y, "t": now, "path": trail(list(path))}
+        commands.append(("HSET", "game:players", login, json.dumps(entry)))
+    results = store.pipeline(*commands, ("HGETALL", "game:players"), ("LRANGE", "game:chat", 0, 29))
+    if (commands and results[0] == 1) or random.random() < 0.15:
+        store.pipeline(("EXPIRE", "game:players", IDLE_SECONDS), ("EXPIRE", "game:chat", IDLE_SECONDS))
+    flat = results[-2] or []
     players = {}
     for name, raw in zip(flat[::2], flat[1::2]):
         p = json.loads(raw)
@@ -69,7 +74,7 @@ def state(login, x, y):
             players[name] = p
         else:
             store.command("HDEL", "game:players", name)
-    chat = [json.loads(m) for m in store.command("LRANGE", "game:chat", 0, 29) or []]
+    chat = [json.loads(m) for m in results[-1] or []]
     return {"me": login, "now": now, "players": players, "chat": chat[::-1]}
 
 class handler(BaseHTTPRequestHandler):
@@ -139,15 +144,16 @@ class handler(BaseHTTPRequestHandler):
             login = world.verify(self.cookie("session"), os.environ["SESSION_SECRET"])
             if not login:
                 return self.reply(401, {"error": "login"})
-            data = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 1000)))
+            data = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length", 0)), 4000)))
             sent = False
             if "say" in data:
                 text = world.clean(data["say"])
                 if text and store.command("SET", "game:wait:" + login, 1, "NX", "EX", 2):
                     store.command("LPUSH", "game:chat", json.dumps({"from": login, "text": text, "t": time.time()}))
                     store.command("LTRIM", "game:chat", 0, 29)
+                    store.command("EXPIRE", "game:chat", IDLE_SECONDS)
                     sent = True
-            result = state(login, int(data.get("x", 0)), int(data.get("y", 0)))
+            result = state(login, int(data.get("x", 0)), int(data.get("y", 0)), data.get("path", []))
             self.reply(200, {**result, "sent": sent}) if result else self.reply(401, {"error": "login"})
         except store.StoreError as e:
             self.reply(502, {"error": "redis", "code": str(e)})

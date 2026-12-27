@@ -5,7 +5,8 @@ const me = { x: 800, y: 580 }, seen = new Map(), keys = new Set();
 let myName = "", target = null, bubbles = {};
 const sprites = new Map();
 const view = { s: 1, x: 0, y: 0 };
-const MAP_W = 1672, MAP_H = 941;
+const MAP_W = 1672, MAP_H = 941, SPEED = 0.22;
+const trail = [];
 
 const ERRORS = {
   readme: "Add your pet link to your profile README (the repo named after your login): /api/pet?user=YOUR_LOGIN",
@@ -18,8 +19,46 @@ const ERRORS = {
 const error = location.hash.split("error=")[1];
 if (ERRORS[error]) $("#msg").textContent = ERRORS[error];
 
+function position() {
+  return { x: Math.round(me.x), y: Math.round(me.y), path: trail };
+}
+
+function record() {
+  const x = Math.round(me.x), y = Math.round(me.y), last = trail[trail.length - 1];
+  if (last && last[1] === x && last[2] === y) return;
+  trail.push([Date.now(), x, y]);
+  if (trail.length > 25) trail.shift();
+}
+setInterval(record, 100);
+
+function receive(name, p) {
+  const old = seen.get(name);
+  const points = p.path || [];
+  const newest = points.length ? points[points.length - 1][0] : 0;
+  if (!old) return { ...p, dx: p.x, dy: p.y, queue: [], last: newest };
+  const queue = old.queue;
+  if (p.t !== old.t) {
+    for (const [id, x, y] of points) if (id > old.last) queue.push([x, y]);
+    const end = queue.length ? queue[queue.length - 1] : [old.dx, old.dy];
+    if (end[0] !== p.x || end[1] !== p.y) queue.push([p.x, p.y]);
+  }
+  return Object.assign(old, p, { queue, last: Math.max(old.last, newest) });
+}
+
+function follow(p, ms) {
+  let length = 0, from = [p.dx, p.dy];
+  for (const to of p.queue) { length += Math.hypot(to[0] - from[0], to[1] - from[1]); from = to; }
+  let step = ms * Math.max(SPEED * 0.5, length / 450);
+  while (p.queue.length && step > 0) {
+    const [x, y] = p.queue[0];
+    const d = Math.hypot(x - p.dx, y - p.dy);
+    if (d <= step) { p.dx = x; p.dy = y; step -= d; p.queue.shift(); }
+    else { p.dx += (x - p.dx) * step / d; p.dy += (y - p.dy) * step / d; step = 0; }
+  }
+}
+
 async function sync() {
-  const body = { x: Math.round(me.x), y: Math.round(me.y) };
+  const body = position();
   try {
     const res = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json();
@@ -29,8 +68,7 @@ async function sync() {
       myName = data.me;
       for (const name of [...seen.keys()]) if (!data.players[name]) seen.delete(name);
       for (const [name, p] of Object.entries(data.players)) {
-        const old = seen.get(name) || p;
-        seen.set(name, { ...p, dx: old.dx ?? p.x, dy: old.dy ?? p.y });
+        seen.set(name, receive(name, p));
       }
       showChat(data);
     }
@@ -38,7 +76,8 @@ async function sync() {
     $("#join").hidden = false;
     $("#msg").textContent = "No response from the game server, retrying…";
   }
-  setTimeout(sync, $("#join").hidden ? 1500 : 5000);
+  const company = seen.size > 1;
+  setTimeout(sync, !$("#join").hidden || document.hidden ? 5000 : company ? 250 : 2000);
 }
 
 function showChat(data) {
@@ -58,7 +97,7 @@ async function say(text) {
   let problem;
   try {
     const res = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ x: Math.round(me.x), y: Math.round(me.y), say: text }) });
+      body: JSON.stringify({ ...position(), say: text }) });
     const data = await res.json();
     if (res.ok && data.sent) return showChat(data);
     problem = res.ok ? "too fast, wait 2 seconds" : `error ${res.status} ${data.error || ""} ${data.code || ""}`;
@@ -155,7 +194,7 @@ function pet(p, name, x, y) {
 
 let last = performance.now();
 function frame(now) {
-  const step = Math.min(now - last, 50) * 0.22; last = now;
+  const ms = Math.min(now - last, 50), step = ms * SPEED; last = now;
   let vx = (keys.has("d") || keys.has("arrowright")) - (keys.has("a") || keys.has("arrowleft"));
   let vy = (keys.has("s") || keys.has("arrowdown")) - (keys.has("w") || keys.has("arrowup"));
   if (vx || vy) target = null;
@@ -170,7 +209,7 @@ function frame(now) {
   if (map.complete && map.naturalWidth) ctx.drawImage(map, 0, 0, MAP_W, MAP_H);
   const all = [...seen].map(([name, p]) => {
     if (name === myName) return [p, name, me.x, me.y];
-    p.dx += (p.x - p.dx) * 0.08; p.dy += (p.y - p.dy) * 0.08;
+    follow(p, ms);
     return [p, name, p.dx, p.dy];
   }).sort((a, b) => a[3] - b[3]);
   for (const a of all) pet(...a);
