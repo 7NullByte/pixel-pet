@@ -1,7 +1,7 @@
-# Jak pomóc
-Nowe gatunki dodajesz w `pixelpet/sprites.py` . Przed PR uruchom testy.
+# Contributing
+Add new species in `pixelpet/sprites.py`. Run the tests before opening a pull request.
 
-## Plany
-- mruganie i więcej animacji
-- więcej osiągnięć
-- sezonowe stroje
+## Ideas
+- blinking and more animations
+- more achievements
+- seasonal outfits

@@ -1,6 +1,6 @@
-"""Sprite'y 14x10: . tło, # obrys, o ciało, d ciemny detal, w biały. Oczy i pyszczek rysuje render.py."""
+"""14x10 sprites: . background, # outline, o body, d dark detail, w white. render.py draws eyes and mouth."""
 F, B = "#oooooooooooo#", "..##########.."
-SPECIES = {  # nazwa: (kolor, wiersze)
+SPECIES = {  # name: (color, rows)
     "cat": ("#f4a259", ["..##......##..", ".#oo#....#oo#.", ".#ooo####ooo#."] + [F] * 5 + [".#oooooooooo#.", B]),
     "dog": ("#c68b59", ["..............", ".###.####.###.", "#ddd#oooo#ddd#"] + ["#dd#oooooo#dd#"] * 2
             + ["#d#oooooooo#d#", ".#oooooooooo#.", ".#oooooooooo#.", "..#oooooooo#..", "...########..."]),
@@ -20,7 +20,7 @@ SPECIES = {  # nazwa: (kolor, wiersze)
 EGG = ["..............", ".....####.....", "....#oooo#....", "...#oooooo#...", "..#oo##oooo#..",
        "..#oooo##oo#..", "..#oooooooo#..", "..#oooooooo#..", "...#oooooo#...", "....######...."]
 
-# emocja: (piksele oczu, piksele pyszczka) jako (wiersz, kolumny)
+# mood: (eye pixels, mouth pixels) as (row, columns)
 FACES = {
     "excited": ([(3, (4, 9)), (4, (3, 4, 9, 10))], [(6, (5, 6, 7, 8)), (7, (6, 7))]),
     "happy": ([(4, (3, 4, 9, 10))], [(6, (5, 8)), (7, (6, 7))]),

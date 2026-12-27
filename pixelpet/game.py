@@ -1,4 +1,4 @@
-"""Logika gry: XP, poziomy, ewolucja, nastrój, seria dni, osiągnięcia."""
+"""Game logic: XP, levels, evolution, mood, day streak, achievements."""
 from datetime import datetime, timedelta
 
 XP = {"PushEvent": 10, "PullRequestEvent": 25, "IssuesEvent": 8, "PullRequestReviewEvent": 15,

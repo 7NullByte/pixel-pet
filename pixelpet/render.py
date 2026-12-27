@@ -3,21 +3,17 @@ from .sprites import SPECIES, EGG, FACES
 
 THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#24292f", "#d0d7de"),
           "neon": ("#12002b", "#00f5d4", "#f15bb5")}
-# emocja: (kolor paska, czas animacji, ruch)
+# mood: (bar color, animation time, movement)
 MOODS = {"excited": ("#ff6ac1", 0.4, "translateY(-14px)"), "happy": ("#7ee787", 0.7, "translateY(-8px)"),
          "ok": ("#79c0ff", 1.5, "translateY(-4px)"), "bored": ("#d2a8ff", 3.0, "translateX(9px)"),
          "sad": ("#6e9bd1", 2.5, "translateY(3px)"), "sleep": ("#8b949e", 3.5, "translateY(2px)")}
-TEXT = {
-    "pl": {"excited": "zachwycony!", "happy": "szczęśliwy", "ok": "spokojny", "bored": "znudzony",
-           "sad": "smutny", "sleep": "śpi", "level": "Poziom", "streak": "Seria dni", "week": "Aktywność 7 dni"},
-    "en": {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad",
-           "sleep": "sleeping", "level": "Level", "streak": "Day streak", "week": "7-day activity"},
-}
+TEXT = {"excited": "excited!", "happy": "happy", "ok": "calm", "bored": "bored", "sad": "sad",
+        "sleep": "sleeping", "level": "Level", "streak": "Day streak", "week": "7-day activity"}
 ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "💎", "releaser": "🚀"}
 HEART = "M0 4q0-5 5-5t5 4q0-4 5-4t5 5q0 5-10 12Q0 9 0 4z"
 
 def effects(mood):
-    """Dodatki wokół zwierzaka zależne od emocji."""
+    """Extras around the pet that depend on its mood."""
     if mood == "excited":
         return "".join(f'<text class="fx" x="{x}" y="{y}" style="fill:#ffd700;font-size:22px">✦</text>'
                        for x, y in ((14, 40), (162, 32), (170, 100), (10, 112)))
@@ -45,15 +41,15 @@ def sprite(state, cfg):
     fills = {"#": "#1f2328", "o": color, "d": "#57606a", "w": "#ffffff"}
     out = "".join(f'<rect x="{left + x * size}" y="{top + y * size}" width="{size}" height="{size}" fill="{fills[c]}"/>'
                   for y, row in enumerate(grid) for x, c in enumerate(row) if c != ".")
-    if stage == "adult":  # kokarda
+    if stage == "adult":  # bow tie
         out += f'<path d="M95 {top + 82}l-14-7v14zm0 0l14-7v14z" fill="#e5534b"/>'
-    if stage == "legend":  # korona
+    if stage == "legend":  # crown
         out += f'<path d="M65 {top + 4}v-18l15 10 15-14 15 14 15-10v18z" fill="#ffd700"/>'
     return out
 
 def render(state, cfg):
     bg, fg, line = THEMES[cfg["theme"]]
-    t, (accent, speed, move) = TEXT[cfg["lang"]], MOODS[state["mood"]]
+    t, (accent, speed, move) = TEXT, MOODS[state["mood"]]
     level = state["level"]
     low, high = 50 * (level - 1) ** 2, 50 * level ** 2
     bar = max(0, min(240, round(240 * (state["xp"] - low) / (high - low))))

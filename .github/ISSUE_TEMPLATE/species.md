@@ -1,5 +1,5 @@
 ---
-name: Nowy gatunek
-about: Zaproponuj sprite 14x10
+name: New species
+about: Suggest a 14x10 sprite
 ---
-Nazwa i 10 wierszy po 14 znaków (`.` tło, `#` obrys, `o` ciało):
+Name and 10 rows of 14 characters (`.` background, `#` outline, `o` body):

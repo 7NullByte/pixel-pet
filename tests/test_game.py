@@ -22,7 +22,7 @@ class GameTest(unittest.TestCase):
             self.assertEqual(game.update(game.new_state(), events, CFG, NOW)["mood"], mood)
 
     def test_link_params(self):
-        svg = build("user=octocat&species=fox&name=Rudy&lang=en", fetch=lambda u: EV)
+        svg = build("user=octocat&species=fox&name=Rudy", fetch=lambda u: EV)
         self.assertIn("Rudy", svg)
         for bad in ("", "user=a/b", "user=a&species=zzz", "user=a&color=red"):
             with self.assertRaises(ValueError):
