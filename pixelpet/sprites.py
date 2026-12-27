@@ -1,6 +1,5 @@
-"""14x10 sprites: . background, # outline, o body, d dark detail, w white. render.py draws eyes and mouth."""
 F, B = "#oooooooooooo#", "..##########.."
-SPECIES = {  # name: (color, rows)
+SPECIES = {
     "cat": ("#f4a259", ["..##......##..", ".#oo#....#oo#.", ".#ooo####ooo#."] + [F] * 5 + [".#oooooooooo#.", B]),
     "dog": ("#c68b59", ["..............", ".###.####.###.", "#ddd#oooo#ddd#"] + ["#dd#oooooo#dd#"] * 2
             + ["#d#oooooooo#d#", ".#oooooooooo#.", ".#oooooooooo#.", "..#oooooooo#..", "...########..."]),
@@ -14,13 +13,18 @@ SPECIES = {  # name: (color, rows)
               + [F] * 5 + ["##.##.##.##.##"]),
     "robot": ("#a8b2c1", ["......dd......", "......##......", ".############."] + [".#oooooooooo#."] * 5
               + [".############.", "..##......##.."]),
+    "rabbit": ("#f2d7d9", ["..##......##..", "..#d#....#d#..", "..#d#....#d#..", ".#ooo####ooo#."] + [F] * 4
+               + [".#oooooooooo#.", B]),
+    "penguin": ("#5b6b8c", [".....####.....", "...##oooo##...", "..#oooooooo#..", ".#wwwwwwwwww#."]
+                + ["#owwwwwwwwwwo#"] * 4 + [".#wwwwwwwwww#.", "..##dd##dd##.."]),
+    "owl": ("#b08968", [".#..........#.", ".##........##.", ".#o########o#.", "#owwwwoowwwwo#", "#owwwwoowwwwo#",
+            "#oooooddooooo#", "#oooooooooooo#", "#oooooooooooo#", ".#oooooooooo#.", "..##.####.##.."]),
     "dragon": ("#57c785", [".#..........#.", ".##........##.", ".#d########d#."] + [F] * 5
                + [".#oooooooooo#.", "..##.####.##.."]),
 }
 EGG = ["..............", ".....####.....", "....#oooo#....", "...#oooooo#...", "..#oo##oooo#..",
        "..#oooo##oo#..", "..#oooooooo#..", "..#oooooooo#..", "...#oooooo#...", "....######...."]
 
-# mood: (eye pixels, mouth pixels) as (row, columns)
 FACES = {
     "excited": ([(3, (4, 9)), (4, (3, 4, 9, 10))], [(6, (5, 6, 7, 8)), (7, (6, 7))]),
     "happy": ([(4, (3, 4, 9, 10))], [(6, (5, 8)), (7, (6, 7))]),

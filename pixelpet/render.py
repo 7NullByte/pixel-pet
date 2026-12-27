@@ -2,8 +2,9 @@ from html import escape
 from .sprites import SPECIES, EGG, FACES
 
 THEMES = {"dark": ("#0d1117", "#c9d1d9", "#30363d"), "light": ("#ffffff", "#24292f", "#d0d7de"),
-          "neon": ("#12002b", "#00f5d4", "#f15bb5")}
-# mood: (bar color, animation time, movement)
+          "neon": ("#12002b", "#00f5d4", "#f15bb5"),
+          "ocean": ("#03253a", "#caf0f8", "#0077b6"), "forest": ("#14281d", "#d8f3dc", "#40916c"),
+          "transparent": ("none", "#8b949e", "#8b949e")}
 MOODS = {"excited": ("#ff6ac1", 0.4, "translateY(-14px)"), "happy": ("#7ee787", 0.7, "translateY(-8px)"),
          "ok": ("#79c0ff", 1.5, "translateY(-4px)"), "bored": ("#d2a8ff", 3.0, "translateX(9px)"),
          "sad": ("#6e9bd1", 2.5, "translateY(3px)"), "sleep": ("#8b949e", 3.5, "translateY(2px)")}
@@ -13,7 +14,6 @@ ICONS = {"hatched": "🐣", "streak7": "🔥", "streak30": "☄️", "xp1000": "
 HEART = "M0 4q0-5 5-5t5 4q0-4 5-4t5 5q0 5-10 12Q0 9 0 4z"
 
 def effects(mood):
-    """Extras around the pet that depend on its mood."""
     if mood == "excited":
         return "".join(f'<text class="fx" x="{x}" y="{y}" style="fill:#ffd700;font-size:22px">✦</text>'
                        for x, y in ((14, 40), (162, 32), (170, 100), (10, 112)))
@@ -41,11 +41,27 @@ def sprite(state, cfg):
     fills = {"#": "#1f2328", "o": color, "d": "#57606a", "w": "#ffffff"}
     out = "".join(f'<rect x="{left + x * size}" y="{top + y * size}" width="{size}" height="{size}" fill="{fills[c]}"/>'
                   for y, row in enumerate(grid) for x, c in enumerate(row) if c != ".")
-    if stage == "adult":  # bow tie
-        out += f'<path d="M95 {top + 82}l-14-7v14zm0 0l14-7v14z" fill="#e5534b"/>'
-    if stage == "legend":  # crown
-        out += f'<path d="M65 {top + 4}v-18l15 10 15-14 15 14 15-10v18z" fill="#ffd700"/>'
-    return out
+    if stage == "egg":
+        return out
+    wear = cfg["accessory"]
+    if wear == "auto":
+        wear = {"adult": "bow", "legend": "crown"}.get(stage, "none")
+    return out + accessory(wear, left, top, size)
+
+def accessory(wear, left, top, size):
+    mid = left + 7 * size
+    if wear == "bow":
+        return f'<path d="M{mid} {top + 9 * size}l-14-7v14zm0 0l14-7v14z" fill="#e5534b"/>'
+    if wear == "crown":
+        return f'<path d="M{mid - 30} {top + 6}v-18l15 10 15-14 15 14 15-10v18z" fill="#ffd700"/>'
+    if wear == "tophat":
+        return (f'<path d="M{mid - 20} {top + 8}v-28h40v28z" fill="#22272e" stroke="#8b949e"/>'
+                f'<rect x="{mid - 32}" y="{top + 6}" width="64" height="6" fill="#8b949e"/>')
+    if wear == "glasses":
+        y = top + 3 * size
+        boxes = "".join(f'<rect x="{left + c * size}" y="{y}" width="{3 * size}" height="{3 * size}"/>' for c in (2, 9))
+        return f'<g fill="none" stroke="#e5534b" stroke-width="3">{boxes}<path d="M{left + 5 * size} {y + size}h{4 * size}"/></g>'
+    return ""
 
 def render(state, cfg):
     bg, fg, line = THEMES[cfg["theme"]]
@@ -54,13 +70,8 @@ def render(state, cfg):
     low, high = 50 * (level - 1) ** 2, 50 * level ** 2
     bar = max(0, min(240, round(240 * (state["xp"] - low) / (high - low))))
     badges = " ".join(ICONS[a] for a in state["achievements"] if a in ICONS)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="480" height="180" viewBox="0 0 480 180">
-<style>text{{font:13px monospace;fill:{fg}}}.n{{font-size:20px;font-weight:bold}}
-.pet{{animation:move {speed}s ease-in-out infinite}}.fx{{animation:blink 1.6s infinite}}
-@keyframes move{{50%{{transform:{move}}}}}@keyframes blink{{50%{{opacity:.25}}}}</style>
-<rect x="1" y="1" width="478" height="178" rx="12" fill="{bg}" stroke="{line}"/>
-<g class="pet" shape-rendering="crispEdges">{sprite(state, cfg)}</g>{effects(state["mood"])}
-<text class="n" x="200" y="38">{escape(str(cfg["name"]))}</text>
+    width = 480 if cfg["stats"] == "on" else 190
+    panel = f'''<text class="n" x="200" y="38">{escape(str(cfg["name"]))}</text>
 <text x="200" y="60">{t[state["mood"]]}</text>
 <text x="200" y="86">{t["level"]} {level} · XP {state["xp"]}/{high}</text>
 <rect x="200" y="94" width="240" height="8" fill="{line}"/>
@@ -68,5 +79,13 @@ def render(state, cfg):
 <text x="200" y="124">{t["streak"]}: {state["streak"]}</text>
 <text x="200" y="144">{t["week"]}: {state["week"]}</text>
 <text x="200" y="167">{badges}</text>
+'''
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="180" viewBox="0 0 {width} 180">
+<style>text{{font:13px monospace;fill:{fg}}}.n{{font-size:20px;font-weight:bold}}
+.pet{{animation:move {speed}s ease-in-out infinite}}.fx{{animation:blink 1.6s infinite}}
+@keyframes move{{50%{{transform:{move}}}}}@keyframes blink{{50%{{opacity:.25}}}}</style>
+<rect x="1" y="1" width="{width - 2}" height="178" rx="12" fill="{bg}" stroke="{line}"/>
+<g class="pet" shape-rendering="crispEdges">{sprite(state, cfg)}</g>{effects(state["mood"])}
+{panel if cfg["stats"] == "on" else ""}
 </svg>
 '''

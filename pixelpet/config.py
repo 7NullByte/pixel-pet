@@ -1,11 +1,13 @@
 import re
 from .sprites import SPECIES
 
-DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark",
+DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on",
             "mood_thresholds": {"excited": 40, "happy": 15, "ok": 6, "bored": 3, "sad": 1}}
 
 def validate(cfg):
-    for key, allowed in (("species", tuple(SPECIES)), ("theme", ("dark", "light", "neon"))):
+    for key, allowed in (("species", tuple(SPECIES)), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent")),
+                         ("accessory", ("auto", "none", "bow", "crown", "glasses", "tophat")),
+                         ("stats", ("on", "off"))):
         if cfg[key] not in allowed:
             raise ValueError(f"{key}: allowed values are {allowed}")
     color = cfg["color"]

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixel-pet builder</title>
+<style>
+body{font:15px monospace;background:#0d1117;color:#c9d1d9;max-width:640px;margin:40px auto;padding:0 16px}
+label{display:flex;justify-content:space-between;margin:8px 0}
+input,select,button{font:inherit;width:60%;background:#161b22;color:inherit;border:1px solid #30363d;border-radius:6px;padding:6px}
+button{width:auto;cursor:pointer}img{max-width:100%;margin:16px 0}textarea{width:100%;height:80px;background:#161b22;color:inherit}
+</style>
+<h1>🐾 pixel-pet builder</h1>
+<div id="fields"></div>
+<img id="preview" alt="Your pet preview">
+<textarea id="code" readonly aria-label="Markdown code"></textarea>
+<button id="copy">Copy Markdown</button>
+<script>
+const options = {user: "", name: "Byte", species: "cat dog fox panda frog blob ghost robot rabbit penguin owl dragon",
+  theme: "dark light neon ocean forest transparent", accessory: "auto none bow crown glasses tophat", stats: "on off"};
+const fields = document.getElementById("fields"), inputs = {};
+for (const [key, value] of Object.entries(options)) {
+  const text = key === "user" || key === "name";
+  const el = document.createElement(text ? "input" : "select");
+  if (text) { el.value = value; el.maxLength = key === "user" ? 39 : 16; }
+  else value.split(" ").forEach(v => el.add(new Option(v)));
+  const label = document.createElement("label");
+  label.append(key, el); fields.append(label); inputs[key] = el;
+  el.addEventListener("change", update);
+}
+function update() {
+  const params = new URLSearchParams();
+  for (const [key, el] of Object.entries(inputs)) params.set(key, el.value);
+  if (!inputs.user.value) return;
+  const path = "/api/pet?" + params;
+  document.getElementById("preview").src = path;
+  document.getElementById("code").value = `![pixel-pet](${location.origin}${path})`;
+}
+document.getElementById("copy").onclick = () => navigator.clipboard.writeText(document.getElementById("code").value);
+</script>
+</html>

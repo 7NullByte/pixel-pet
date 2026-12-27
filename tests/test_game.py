@@ -28,6 +28,11 @@ class GameTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build(bad, fetch=lambda u: EV)
 
+    def test_options(self):
+        for wear in ("none", "bow", "crown", "glasses", "tophat"):
+            svg = build(f"user=a&accessory={wear}&stats=off&theme=ocean", fetch=lambda u: EV)
+            self.assertEqual(xml.dom.minidom.parseString(svg).documentElement.getAttribute("width"), "190")
+
     def test_all_variants_render(self):
         for species in SPECIES:
             for stage in ("egg", "baby", "adult", "legend"):
