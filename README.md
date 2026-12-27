@@ -22,8 +22,6 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 
 ![How it works](docs/how-it-works.svg)
 
-![how it works](docs/how-it-works.svg)
-
 ![Features](docs/features.svg)
 
 - 20 species, 6 themes, 11 accessories
@@ -46,8 +44,6 @@ No fork, no token, no setup. Paste this into your profile README and change the 
 ![Pets](docs/pets.svg)
 
 ![all pets, changing every 2 seconds](docs/slideshow.svg)
-
-![Accessories](docs/accessories.svg)
 
 ![accessories](docs/accessories.svg)
 
