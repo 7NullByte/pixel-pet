@@ -65,6 +65,8 @@ Commit the generated file in a later step.
 
 **Accurate activity and streak:** set `GITHUB_TOKEN` on the server to use the contribution calendar. Without it only recent public events are counted.
 
+**Time zone:** taken from the profile location, then the profile's local time, otherwise UTC+1.
+
 ![Pets](docs/title-pets.svg)
 
 ![all pets, changing every 2 seconds](docs/slideshow.svg)

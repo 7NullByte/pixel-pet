@@ -1,10 +1,10 @@
 import os, re, sys, urllib.error
-from datetime import datetime, timezone
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from pixelpet import config, game, github, store
+from pixelpet import config, game, github, store, tz
 from pixelpet.render import render
 
 def card(q, fetch):
@@ -25,13 +25,15 @@ def card(q, fetch):
         cfg["species"] = "cat" if team else github.pet_for_language(user)
     cfg = config.validate(cfg)
     events = fetch(source)
+    live = not team and fetch is github.fetch_events
+    now = datetime.now(tz.user_timezone(user) if live else tz.DEFAULT)
     state = store.load(source) or game.new_state()
-    state = game.update(state, events, cfg, datetime.now(timezone.utc))
+    state = game.update(state, events, cfg, now)
     store.save(source, state)
     calendar = None if team or fetch is not github.fetch_events else github.fetch_calendar(user)
     if calendar:
-        game.use_calendar(state, calendar, cfg, datetime.now(timezone.utc).date())
-    return render(state, cfg)
+        game.use_calendar(state, calendar, cfg, now.date())
+    return render(state, cfg, now)
 
 def build(query, fetch=github.fetch_events):
     q = {k: v[0] for k, v in parse_qs(query).items()}

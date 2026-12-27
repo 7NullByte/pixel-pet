@@ -1,6 +1,6 @@
 import unittest, xml.dom.minidom
-from datetime import date, timedelta
-from pixelpet import config, game
+from datetime import date, datetime, timedelta
+from pixelpet import config, game, tz
 from api.pet import build
 
 EV = [{"id": "1", "type": "PushEvent", "created_at": "2026-12-27T02:00:00Z"}]
@@ -19,3 +19,12 @@ class CalendarTest(unittest.TestCase):
         calendar = {today - timedelta(days=i): n for i, n in enumerate([0, 5, 3, 2, 0, 1, 1, 9])}
         s = game.use_calendar(game.new_state(), calendar, config.DEFAULTS, today)
         self.assertEqual((s["week"], s["streak"], s["mood"]), (12, 3, "ok"))
+
+class TimezoneTest(unittest.TestCase):
+    def test_order(self):
+        when = datetime(2026, 12, 27, 12)
+        hours = lambda html: tz.from_profile(html).utcoffset(when).total_seconds() / 3600
+        self.assertEqual(hours('aria-label="Home location: Gdańsk, Poland"'), 1)
+        self.assertEqual(hours('aria-label="Home location: Japan" data-hours-ahead-of-utc="1.0"'), 9)
+        self.assertEqual(hours('aria-label="Home location: Mars" data-hours-ahead-of-utc="-5.0"'), -5)
+        self.assertEqual(hours(""), 1)

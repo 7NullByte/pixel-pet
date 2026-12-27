@@ -40,6 +40,7 @@ def mood_for(week, cfg):
     return next((m for m, need in sorted(cfg["mood_thresholds"].items(), key=lambda x: -x[1]) if week >= need), "sleep")
 
 def use_calendar(state, calendar, cfg, today):
+    """calendar: {date: contributions}, the same numbers as the profile graph."""
     state["week"] = sum(n for d, n in calendar.items() if 0 <= (today - d).days < 7)
     state["streak"] = count_streak({d for d, n in calendar.items() if n}, today)
     state["mood"] = mood_for(state["week"], cfg)
@@ -52,7 +53,7 @@ def update(state, events, cfg, now):
             state["xp"] += XP.get(e["type"], 1)
             state["releases"] += e["type"] == "ReleaseEvent"
     state["seen"] = ([e["id"] for e in events] + state["seen"])[:600]
-    times = [parse(e["created_at"]) for e in events]
+    times = [parse(e["created_at"]).astimezone(now.tzinfo) for e in events]
     state["week"] = sum(now - t <= timedelta(days=7) for t in times)
     state["streak"] = count_streak({t.date() for t in times}, now.date())
     state["night"] = sum(t.hour < 5 for t in times)
