@@ -2,6 +2,7 @@ import re, unicodedata, urllib.request
 from functools import lru_cache
 from datetime import timedelta, timezone
 from html import unescape
+from .cache import cached
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 DEFAULT = timezone(timedelta(hours=1))
@@ -44,6 +45,7 @@ def from_profile(html):
     offset = re.search(r'data-hours-ahead-of-utc="(-?[\d.]+)"', html)
     return timezone(timedelta(hours=float(offset[1]))) if offset else DEFAULT
 
+@cached(3600)
 def user_timezone(user):
     req = urllib.request.Request(f"https://github.com/{user}", headers={"User-Agent": "pixel-pet"})
     try:

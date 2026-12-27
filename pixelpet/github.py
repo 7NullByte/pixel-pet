@@ -1,7 +1,9 @@
 import json, os, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from .cache import cached
 
+@cached(600)
 def fetch_events(user, pages=3):
     path = user if "/" in user else f"users/{user}"
     tail = "/public" if path.startswith("users/") else ""
@@ -15,18 +17,23 @@ def fetch_events(user, pages=3):
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.load(r)
 
-    events = get(1)
-    # a full first page means there are more: ask for the rest at the same time
-    if len(events) == 100 and pages > 1:
-        with ThreadPoolExecutor(pages - 1) as pool:
-            for batch in pool.map(get, range(2, pages + 1)):
-                events += batch
+    # with a token the rate limit is high, so ask for all pages at once
+    if os.environ.get("GITHUB_TOKEN"):
+        with ThreadPoolExecutor(pages) as pool:
+            return [event for batch in pool.map(get, range(1, pages + 1)) for event in batch]
+    events = []
+    for page in range(1, pages + 1):
+        batch = get(page)
+        events += batch
+        if len(batch) < 100:
+            break
     return events
 
 LANGUAGES = {"Python": "frog", "JavaScript": "fox", "TypeScript": "cat", "Rust": "bear", "Go": "hamster",
              "Java": "dog", "C": "robot", "C++": "dragon", "C#": "unicorn", "PHP": "koala", "Ruby": "pig",
              "Swift": "rabbit", "Kotlin": "lion", "HTML": "panda", "CSS": "blob", "Lua": "owl", "Shell": "penguin"}
 
+@cached(86400)
 def pet_for_language(user):
     req = urllib.request.Request(f"https://api.github.com/users/{user}/repos?per_page=100&sort=pushed",
                                  headers={"User-Agent": "pixel-pet"})
@@ -36,6 +43,7 @@ def pet_for_language(user):
         langs = [x["language"] for x in json.load(resp) if x["language"] and not x["fork"]]
     return LANGUAGES.get(max(set(langs), key=langs.count), "ghost") if langs else "cat"
 
+@cached(600)
 def fetch_calendar(user):
     """Contribution calendar of the last year. Needs GITHUB_TOKEN, otherwise returns None."""
     token = os.environ.get("GITHUB_TOKEN")
