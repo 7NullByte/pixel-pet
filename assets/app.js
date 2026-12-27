@@ -33,7 +33,7 @@ function sync() {
   for (const key of Object.keys(OPTIONS)) {
     for (const button of $(key).children) button.setAttribute("aria-pressed", button.dataset.value === state[key]);
   }
-  $("color").value = state.color ? `#${state.color}` : "#f4a259";
+  $("color").value = state.color ? `#${state.color}` : COLORS[state.species] || "#f4a259";
   $("defaultColor").disabled = !state.color;
   $("stats").checked = state.stats === "on";
   $("face").checked = state.face === "on";
@@ -55,19 +55,32 @@ function renderCode() {
   return ready;
 }
 
-function refresh() {
+function refresh(delay = 150) {
   sync();
   history.replaceState(null, "", "#" + new URLSearchParams(state));
   const ready = renderCode();
   clearTimeout(timer);
-  $("preview").hidden = true;
-  $("status").textContent = ready ? "Loading your pet…" : "Type your GitHub username to meet your pet.";
-  if (ready) timer = setTimeout(() => { $("preview").src = buildUrl(); }, 500);
+  const img = $("preview");
+  $("demo").hidden = !!state.user;
+  if (!ready) {
+    img.hidden = true;
+    img.removeAttribute("src");
+    $("status").textContent = state.user ? "Usernames use only letters, numbers and hyphens." : "Type your username to meet your pet.";
+    return;
+  }
+  // keep the old pet on screen, dimmed, until the new one arrives
+  img.classList.add("loading");
+  if (img.hidden) $("status").textContent = "Loading your pet…";
+  timer = setTimeout(() => {
+    const url = buildUrl();
+    if (img.getAttribute("src") === url && img.complete && img.naturalWidth) img.classList.remove("loading");
+    else img.src = url;
+  }, delay);
 }
 
 function set(key, value) {
   state[key] = value;
-  refresh();
+  refresh(["user", "name", "color", "pet"].includes(key) ? 600 : 150);
 }
 
 function thumbnail(name) {
@@ -90,11 +103,14 @@ for (const [key, values] of Object.entries(OPTIONS)) {
 
 $("preview").addEventListener("load", () => {
   $("preview").hidden = false;
+  $("preview").classList.remove("loading");
   $("status").textContent = "";
 });
 $("preview").addEventListener("error", () => {
+  $("preview").hidden = true;
   $("status").textContent = "Couldn't load the pet. Check the username or try again in a few minutes.";
 });
+$("demo").addEventListener("click", () => set("user", "octocat"));
 $("user").addEventListener("input", (e) => set("user", e.target.value.trim()));
 $("name").addEventListener("input", (e) => set("name", e.target.value));
 $("color").addEventListener("input", (e) => set("color", e.target.value.slice(1)));
@@ -138,8 +154,8 @@ $("copy").addEventListener("click", async () => {
   const box = document.createElement("div");
   box.className = "extras";
   box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> Pet from my top language</label>'
-    + '<label>Battle with<input id="vs" maxlength="39" placeholder="username"></label><h2>Show</h2>'
-    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> ${n}</label>`).join("");
+    + '<label>Battle with<input id="vs" maxlength="39" placeholder="their username"></label><details><summary>Choose what the card shows</summary><div>'
+    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> ${n}</label>`).join("") + "</div></details>";
   $("stats").closest("label").after(box);
   box.addEventListener("change", () => {
     if ($("auto").checked) state.species = "auto";

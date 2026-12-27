@@ -1,9 +1,11 @@
+"""Time zone: profile location, then the profile's UTC offset, then UTC+1."""
 import re, unicodedata, urllib.request
 from datetime import timedelta, timezone
 from html import unescape
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
 DEFAULT = timezone(timedelta(hours=1))
+# only countries with one main time zone; for others a city name or the profile offset is used
 COUNTRIES = {"poland": "Warsaw", "polska": "Warsaw", "germany": "Berlin", "france": "Paris", "italy": "Rome",
              "spain": "Madrid", "netherlands": "Amsterdam", "belgium": "Brussels", "austria": "Vienna",
              "switzerland": "Zurich", "czechia": "Prague", "czech republic": "Prague", "slovakia": "Bratislava",
