@@ -1,4 +1,5 @@
 import re, unicodedata, urllib.request
+from functools import lru_cache
 from datetime import timedelta, timezone
 from html import unescape
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
@@ -18,9 +19,13 @@ def plain(text):
     text = text.lower().replace("ł", "l")
     return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c)).strip()
 
-def zone_for_location(location):
-    zones = {z.rsplit("/", 1)[-1].replace("_", " ").lower(): z
+@lru_cache(maxsize=1)
+def city_zones():
+    return {z.rsplit("/", 1)[-1].replace("_", " ").lower(): z
              for z in sorted(available_timezones()) if "/" in z and not z.startswith("Etc/")}
+
+def zone_for_location(location):
+    zones = city_zones()
     parts = [plain(p) for p in re.split(r"[,/|]", location) if p.strip()]
     for part in parts:
         city = COUNTRIES.get(part, part).lower()

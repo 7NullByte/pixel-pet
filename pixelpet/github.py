@@ -1,21 +1,26 @@
 import json, os, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 def fetch_events(user, pages=3):
-    events = []
     path = user if "/" in user else f"users/{user}"
     tail = "/public" if path.startswith("users/") else ""
-    for page in range(1, pages + 1):
+
+    def get(page):
         req = urllib.request.Request(
             f"https://api.github.com/{path}/events{tail}?per_page=100&page={page}",
             headers={"User-Agent": "pixel-pet", "Accept": "application/vnd.github+json"})
         if os.environ.get("GITHUB_TOKEN"):
             req.add_header("Authorization", "Bearer " + os.environ["GITHUB_TOKEN"])
         with urllib.request.urlopen(req, timeout=30) as r:
-            batch = json.load(r)
-        events += batch
-        if len(batch) < 100:
-            break
+            return json.load(r)
+
+    events = get(1)
+    # a full first page means there are more: ask for the rest at the same time
+    if len(events) == 100 and pages > 1:
+        with ThreadPoolExecutor(pages - 1) as pool:
+            for batch in pool.map(get, range(2, pages + 1)):
+                events += batch
     return events
 
 LANGUAGES = {"Python": "frog", "JavaScript": "fox", "TypeScript": "cat", "Rust": "bear", "Go": "hamster",
