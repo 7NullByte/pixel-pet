@@ -31,6 +31,12 @@ for grow, color in ((5, "#8c9a4c"), (2, "#b99a68"), (0, "#d8bd8b")):
         d.rounded_rectangle((a - grow, b - grow, c + grow, e + grow), 8, fill=color)
     d.rounded_rectangle((PLAZA[0] - grow, PLAZA[1] - grow, PLAZA[2] + grow, PLAZA[3] + grow), 44, fill=color)
 for a, b, c, e in ROADS:
+    for y in range(b + 3, e - 7, 10):
+        for x in range(a + 3 + (y // 10 % 2) * 7, c - 11, 15):
+            if random.random() < 0.62:
+                d.rounded_rectangle((x, y, x + 11, y + 7), 3, fill=pick(["#d2b282", "#dfc497", "#cfae7c"]), outline="#bd9d6e")
+                d.line((x + 2, y + 1, x + 8, y + 1), fill="#ecd7ac")
+for a, b, c, e in ROADS:
     for _ in range((c - a) * (e - b) // 130):
         x, y = R(a + 3, c - 6), R(b + 3, e - 5)
         blob(x, y, R(2, 4), R(1, 3), pick(["#e6cf9f", "#c9ab79", "#e0c794"]))
@@ -223,9 +229,6 @@ def windmill():
     d.polygon([(748, 160), (756, 88), (788, 88), (796, 160)], fill="#f0ddb4", outline=OUT)
     d.polygon([(750, 90), (772, 62), (794, 90)], fill="#d65f4c", outline=OUT)
     d.rounded_rectangle((764, 136, 780, 160), 7, fill="#9b6238", outline=OUT)
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        d.polygon([(772, 98), (772 + 34 * sx, 98 + 24 * sy), (772 + 24 * sx, 98 + 34 * sy)], fill="#fff4d6", outline=OUT)
-    blob(772, 98, 4, 4, "#80522f", OUT)
 
 def tent():
     shadow(780, 336, 36, 7)
@@ -255,6 +258,17 @@ def rock(x, y):
         blob(x - 2, y - 2, 3, 2, "#cfd3dd")
     objects.append((y + 5, draw))
 
+def fence(x1, x2, y):
+    def draw():
+        for by in (y - 9, y - 4):
+            d.line((x1, by, x2, by), fill="#c9935c", width=2)
+        for x in range(x1, x2 + 1, 8):
+            d.polygon([(x - 2, y), (x - 2, y - 11), (x, y - 14), (x + 2, y - 11), (x + 2, y)], fill="#fff0cf", outline="#8b5a3c")
+    objects.append((y, draw))
+
+for x1, x2, y in ((224, 256, 170), (304, 352, 170), (524, 552, 170), (120, 148, 358), (192, 224, 358)):
+    fence(x1, x2, y)
+
 objects += [(160, windmill), (336, tent), (204, well)]
 for i in range(400):
     x, y = R(10, W - 10), R(10, H - 10)
@@ -278,5 +292,11 @@ for x, y in ((326, 156), (474, 156), (326, 284), (474, 284), (260, 314)):
     for r, alpha in ((30, 22), (20, 40), (11, 62)):
         ImageDraw.Draw(glow).ellipse((x - r, y - r, x + r, y + r), fill=alpha)
 im.paste((255, 214, 120), (0, 0), glow)
+
+shade = Image.new("L", (W, H), 0)
+for i in range(34):
+    ImageDraw.Draw(shade).rectangle((i, i, W - 1 - i, H - 1 - i), outline=int(80 * (1 - i / 34) ** 2))
+im.paste((20, 32, 60), (0, 0), shade)
+im = Image.blend(im, Image.new("RGB", (W, H), "#ffb45e"), 0.07)
 
 im.resize((W * 2, H * 2), Image.NEAREST).save("assets/map.png", optimize=True)

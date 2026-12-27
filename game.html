@@ -3,9 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pixel-pet world</title>
 <style>
-body{margin:0;background:#241b3a;color:#fff6df;font:14px monospace;display:grid;place-items:center;min-height:100vh}
-#world{position:relative;width:min(100vw,calc(100vh * 1.777))}
-canvas{width:100%;display:block;image-rendering:pixelated;touch-action:none}
+body{margin:0;background:#241b3a;color:#fff6df;font:14px monospace;overflow:hidden}
+#world{position:fixed;inset:0}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
 #chat{position:absolute;top:8px;left:8px;width:min(300px,45%);background:#1a1430d9;border-radius:8px;padding:6px}
 #log{height:min(130px,20vh);overflow-y:auto;overflow-wrap:anywhere}
 #form{display:flex;gap:4px}#say{flex:1;min-width:0;font:inherit}button{font:inherit}

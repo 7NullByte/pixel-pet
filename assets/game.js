@@ -4,6 +4,8 @@ map.src = "assets/map.png";
 const me = { x: 800, y: 580 }, seen = new Map(), keys = new Set();
 let myName = "", target = null, bubbles = {};
 const sprites = new Map();
+const view = { s: 1, x: 0, y: 0 };
+const MAP_W = 1672, MAP_H = 941;
 
 const ERRORS = {
   readme: "Add your pet link to your profile README (the repo named after your login): /api/pet?user=YOUR_LOGIN",
@@ -68,6 +70,67 @@ async function say(text) {
   $("#log").scrollTop = 1e6;
 }
 
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(innerWidth * dpr);
+  canvas.height = Math.round(innerHeight * dpr);
+}
+addEventListener("resize", resize);
+resize();
+
+function camera() {
+  view.s = Math.max(canvas.width / MAP_W, canvas.height / MAP_H);
+  const w = canvas.width / view.s, h = canvas.height / view.s;
+  view.x = Math.max(0, Math.min(MAP_W - w, me.x - w / 2));
+  view.y = Math.max(0, Math.min(MAP_H - h, me.y - h / 2));
+  ctx.setTransform(view.s, 0, 0, view.s, -view.x * view.s, -view.y * view.s);
+  ctx.imageSmoothingEnabled = false;
+}
+
+function dot(x, y, size, color, alpha = 1) {
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+  ctx.globalAlpha = 1;
+}
+
+function ambient(t) {
+  for (let i = 0; i < 46; i++) {
+    const y = (i * 67 + t * 34) % MAP_H;
+    const x = 2 * (690 + 11 * Math.sin(y / 90)) + ((i * 29) % 60) - 30;
+    if (y < 410 || y > 550) { dot(x, y, 4, "#e8fbff", 0.8); dot(x + 6, y, 4, "#e8fbff", 0.5); }
+  }
+  for (const [x, y] of [[612, 130], [1204, 118], [392, 506]])
+    for (let i = 0; i < 5; i++) {
+      const k = (t * 0.35 + i / 5) % 1;
+      dot(x + Math.sin(k * 6 + i) * 8 + k * 26, y - k * 70, 8 + Math.round(k * 14), "#eef0f5", 0.55 * (1 - k));
+    }
+  for (let i = 0; i < 24; i++) {
+    const k = (t * 0.9 + i / 24) % 1, side = i % 2 ? 1 : -1;
+    dot(800 + side * k * (24 + (i % 3) * 12), 376 - Math.sin(k * Math.PI) * 34 + k * 70, 4, "#dff8ff", 0.9);
+  }
+  for (let i = 0; i < 14; i++) {
+    const k = (t * 1.3 + i / 14) % 1;
+    dot(520 + Math.sin(i * 9 + t * 4) * 12 * (1 - k), 630 - k * 52, 4, i % 2 ? "#ffcb47" : "#ff7b39", 1 - k);
+  }
+  [[190, 260], [1090, 250], [420, 800], [1500, 520], [700, 180]].forEach(([x, y], i) => {
+    const bx = x + Math.sin(t * 0.7 + i * 2) * 60, by = y + Math.sin(t * 1.9 + i) * 28;
+    const wing = Math.sin(t * 16 + i) > 0 ? 7 : 3, color = ["#ffd23f", "#ff8fb1", "#c9a0ff"][i % 3];
+    dot(bx - wing, by, 6, color); dot(bx + wing, by, 6, color); dot(bx, by, 4, "#2b2a3a");
+  });
+  ctx.save();
+  ctx.translate(1544, 196);
+  ctx.rotate(t * 0.6);
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = "#80522f"; ctx.fillRect(0, -3, 96, 6);
+    ctx.fillStyle = "#fff4d6"; ctx.fillRect(24, 3, 70, 22);
+    ctx.fillStyle = "#d8bd8b"; for (let x = 36; x < 94; x += 14) ctx.fillRect(x, 3, 3, 22);
+  }
+  ctx.fillStyle = "#2b2a3a"; ctx.fillRect(-8, -8, 16, 16);
+  ctx.restore();
+}
+
 const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,1671,528],[600,320,1000,680],[752,680,848,940],[528,310,592,432],[1120,300,1184,432],[176,356,320,416],[224,390,288,432],[144,528,192,688],[152,688,184,756]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
 
 function pet(p, name, x, y) {
@@ -103,13 +166,15 @@ function frame(now) {
   if (free(me.x + vx * step, me.y)) me.x += vx * step;
   if (free(me.x, me.y + vy * step)) me.y += vy * step;
   requestAnimationFrame(frame);
-  if (map.complete && map.naturalWidth) ctx.drawImage(map, 0, 0, canvas.width, canvas.height);
+  camera();
+  if (map.complete && map.naturalWidth) ctx.drawImage(map, 0, 0, MAP_W, MAP_H);
   const all = [...seen].map(([name, p]) => {
     if (name === myName) return [p, name, me.x, me.y];
     p.dx += (p.x - p.dx) * 0.08; p.dy += (p.y - p.dy) * 0.08;
     return [p, name, p.dx, p.dy];
   }).sort((a, b) => a[3] - b[3]);
   for (const a of all) pet(...a);
+  ambient(now / 1000);
 }
 
 addEventListener("keydown", (e) => {
@@ -121,7 +186,8 @@ addEventListener("keyup", (e) => keys.delete(e.key.toLowerCase()));
 addEventListener("blur", () => keys.clear());
 canvas.addEventListener("pointerdown", (e) => {
   const r = canvas.getBoundingClientRect();
-  target = { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+  target = { x: view.x + (e.clientX - r.left) * canvas.width / r.width / view.s,
+    y: view.y + (e.clientY - r.top) * canvas.height / r.height / view.s };
   $("#say").blur();
 });
 $("#form").addEventListener("submit", (e) => {
