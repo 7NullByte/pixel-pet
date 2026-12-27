@@ -5,7 +5,7 @@ const me = { x: 800, y: 580 }, seen = new Map(), keys = new Set();
 let myName = "", target = null, bubbles = {};
 const sprites = new Map();
 const view = { s: 1, x: 0, y: 0 };
-const MAP_W = 1672, MAP_H = 941, SPEED = 0.22;
+const MAP_W = 3344, MAP_H = 1884, VIEW_W = 1672, VIEW_H = 941, SPEED = 0.26;
 const trail = [];
 
 const ERRORS = {
@@ -118,7 +118,7 @@ addEventListener("resize", resize);
 resize();
 
 function camera() {
-  view.s = Math.max(canvas.width / MAP_W, canvas.height / MAP_H);
+  view.s = Math.max(canvas.width / VIEW_W, canvas.height / VIEW_H);
   const w = canvas.width / view.s, h = canvas.height / view.s;
   view.x = Math.max(0, Math.min(MAP_W - w, me.x - w / 2));
   view.y = Math.max(0, Math.min(MAP_H - h, me.y - h / 2));
@@ -133,11 +133,22 @@ function dot(x, y, size, color, alpha = 1) {
   ctx.globalAlpha = 1;
 }
 
+function minimap() {
+  const w = Math.min(canvas.width * 0.24, 320), k = w / MAP_W, h = MAP_H * k;
+  const left = canvas.width - w - 10, top = canvas.height - h - 10;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#1a1430"; ctx.fillRect(left - 3, top - 3, w + 6, h + 6);
+  if (map.complete && map.naturalWidth) ctx.drawImage(map, left, top, w, h);
+  for (const [name, p] of seen) if (name !== myName) dot(left + p.dx * k, top + p.dy * k, 6, "#ff5c8a");
+  dot(left + me.x * k, top + me.y * k, 10, "#1a1430");
+  dot(left + me.x * k, top + me.y * k, 6, "#ffffff");
+}
+
 function ambient(t) {
-  for (let i = 0; i < 46; i++) {
+  for (let i = 0; i < 100; i++) {
     const y = (i * 67 + t * 34) % MAP_H;
     const x = 2 * (690 + 11 * Math.sin(y / 90)) + ((i * 29) % 60) - 30;
-    if (y < 410 || y > 550) { dot(x, y, 4, "#e8fbff", 0.8); dot(x + 6, y, 4, "#e8fbff", 0.5); }
+    if ((y < 410 || y > 550) && (y < 1340 || y > 1480)) { dot(x, y, 4, "#e8fbff", 0.8); dot(x + 6, y, 4, "#e8fbff", 0.5); }
   }
   for (const [x, y] of [[612, 130], [1204, 118], [392, 506]])
     for (let i = 0; i < 5; i++) {
@@ -170,7 +181,7 @@ function ambient(t) {
   ctx.restore();
 }
 
-const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,1671,528],[600,320,1000,680],[752,680,848,940],[528,310,592,432],[1120,300,1184,432],[176,356,320,416],[224,390,288,432],[144,528,192,688],[152,688,184,756]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,3344,528],[600,320,1000,680],[752,680,848,1884],[528,310,592,432],[1120,300,1184,432],[176,356,320,416],[224,390,288,432],[144,528,192,688],[152,688,184,756],[0,1360,3344,1456],[2400,0,2496,1884],[1984,240,2056,432],[1880,100,2160,260],[2880,320,2952,432],[2780,300,3060,360],[1984,528,2056,660],[1992,660,2048,840],[2496,840,2800,912],[2760,760,3040,1000],[360,1120,432,1360],[240,1080,560,1160],[360,1456,432,1680],[260,1640,540,1720],[2840,1456,2912,1640],[2720,1620,3040,1720],[1120,1456,1192,1600],[1040,1580,1320,1700]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
 
 function pet(p, name, x, y) {
   const src = `/api/game?a=sprite&u=${name}&v=${p.v}`;
@@ -214,6 +225,7 @@ function frame(now) {
   }).sort((a, b) => a[3] - b[3]);
   for (const a of all) pet(...a);
   ambient(now / 1000);
+  minimap();
 }
 
 addEventListener("keydown", (e) => {

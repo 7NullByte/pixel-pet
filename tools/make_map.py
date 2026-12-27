@@ -2,7 +2,7 @@ import math, random
 from PIL import Image, ImageDraw
 
 random.seed(11)
-W, H = 836, 471
+W, H = 1672, 942
 R, pick = random.randint, random.choice
 OUT = "#2b2a3a"
 im = Image.new("RGB", (W, H), "#79b851")
@@ -16,20 +16,27 @@ def shadow(x, y, rx, ry):
     ImageDraw.Draw(layer).ellipse((x - rx, y - ry, x + rx, y + ry), fill=70)
     im.paste((30, 55, 45), (0, 0), layer)
 
-# Map is 836x471 here and doubled on save: game coordinates = these x 2
+# Map is 1672x942 here, the game draws it at double size: game coordinates = these x 2
 # GRASS: patches and blades over the whole map
-for _ in range(260):
+for _ in range(1000):
     blob(R(0, W), R(0, H), R(8, 30), R(5, 16), pick(["#74b24e", "#7fbd55", "#72ae4d"]))
-for _ in range(2600):
+for _ in range(10000):
     x, y = R(0, W), R(0, H)
     c = pick(["#5c9a44", "#98cc62", "#66a548"])
     d.line((x - 2, y - 2, x, y, x + 2, y - 3), fill=c)
 
+# DESERT: bottom left
+d.ellipse((-160, 750, 400, 1100), fill="#e6c57e")
+# SNOW FIELD: bottom right
+d.ellipse((1260, 750, 1850, 1100), fill="#e4eef5")
+
 # ROADS: north, west-east main road, south, red house path, teal house path,
 # market square, market link, pond path (in this order)
 # PLAZA: paved square in the center
-ROADS = [(376, -8, 424, 170), (-8, 216, 844, 264), (376, 330, 424, 480), (264, 150, 296, 220),
-         (560, 148, 592, 220), (88, 178, 160, 208), (112, 200, 144, 220), (72, 260, 96, 346)]
+ROADS = [(376, -8, 424, 170), (-8, 216, 1680, 264), (376, 330, 424, 950), (264, 150, 296, 220),
+         (560, 148, 592, 220), (88, 178, 160, 208), (112, 200, 144, 220), (72, 260, 96, 346),
+         (-8, 680, 1680, 728), (1200, -8, 1248, 950),
+         (992, 120, 1028, 216), (940, 50, 1080, 130), (1440, 160, 1476, 216), (1390, 150, 1530, 180), (992, 264, 1028, 330), (996, 330, 1024, 420), (1248, 420, 1400, 456), (1380, 380, 1520, 500), (180, 560, 216, 680), (120, 540, 280, 580), (180, 728, 216, 840), (130, 820, 270, 860), (1420, 728, 1456, 820), (1360, 810, 1520, 860), (560, 728, 596, 800), (520, 790, 660, 850)]
 PLAZA = (300, 160, 500, 340)
 for grow, color in ((5, "#8c9a4c"), (2, "#b99a68"), (0, "#d8bd8b")):
     for a, b, c, e in ROADS:
@@ -53,12 +60,12 @@ for y in range(166, 334, 11):
 
 # RIVER: east side, top to bottom
 def river(half, color):
-    pts = [(690 + 11 * math.sin(y / 45), y) for y in range(-35, 520, 5)]
+    pts = [(690 + 11 * math.sin(y / 45), y) for y in range(-35, H + 50, 5)]
     d.polygon([(x - half, y) for x, y in pts] + [(x + half, y) for x, y in reversed(pts)], fill=color)
 
 for half, color in ((36, "#b99a68"), (31, "#e4d3a0"), (27, "#d5f1ee"), (25, "#48aacd"), (16, "#3592bf")):
     river(half, color)
-for _ in range(80):
+for _ in range(170):
     x, y = R(670, 706), R(0, H)
     d.line((x, y, x + 4, y - 1, x + 8, y), fill="#a9e0ee")
 
@@ -71,22 +78,25 @@ d.rectangle((76, 340, 92, 378), fill="#b57d4c", outline=OUT)
 for y in range(346, 378, 6):
     d.line((77, y, 91, y), fill="#80522f")
 
-# BRIDGE: where the main road crosses the river
-d.rectangle((648, 214, 734, 266), fill="#b57d4c")
-for x in range(648, 734, 8):
-    d.line((x, 214, x, 266), fill="#80522f")
-for y in (208, 260):
-    d.rectangle((644, y, 738, y + 8), fill="#d29a60", outline=OUT)
-    for x in (644, 672, 704, 732):
-        d.rectangle((x, y - 7, x + 6, y + 8), fill="#a56c40", outline=OUT)
+# BRIDGES: where the two west-east roads cross the river
+for dy in (0, 464):
+    d.rectangle((648, 214 + dy, 734, 266 + dy), fill="#b57d4c")
+    for x in range(648, 734, 8):
+        d.line((x, 214 + dy, x, 266 + dy), fill="#80522f")
+    for y in (208 + dy, 260 + dy):
+        d.rectangle((644, y, 738, y + 8), fill="#d29a60", outline=OUT)
+        for x in (644, 672, 704, 732):
+            d.rectangle((x, y - 7, x + 6, y + 8), fill="#a56c40", outline=OUT)
 
 def free(x, y, pad):
     boxes = ROADS + [PLAZA, (640, 0, 746, H), (10, 332, 116, 412), (80, 140, 184, 215), (222, 56, 338, 165),
-                     (516, 52, 636, 160), (108, 265, 232, 352), (478, 290, 660, 455), (728, 40, 812, 170), (738, 290, 820, 345), (608, 165, 648, 212), (226, 290, 296, 350)]
+                     (516, 52, 636, 160), (108, 265, 232, 352), (478, 290, 660, 455), (728, 40, 812, 170), (738, 290, 820, 345), (608, 165, 648, 212), (226, 290, 296, 350),
+                     (0, 750, 400, H), (1260, 750, W, H), (880, 320, 1160, 660), (900, 20, 1120, 180),
+                     (1310, 20, 1610, 180), (1320, 300, 1600, 530), (60, 440, 340, 650), (480, 760, 700, 910)]
     return not any(a - pad < x < c + pad and b - pad < y < e + pad for a, b, c, e in boxes)
 
 # FLOWERS: scattered on free grass
-for _ in range(420):
+for _ in range(1700):
     x, y = R(4, W - 4), R(4, H - 4)
     if free(x, y, 8):
         color = pick(["#fff4d6", "#ff8fb1", "#c9a0ff", "#ffcb47"])
@@ -155,10 +165,10 @@ def tree(x, y):
     objects.append((y, draw))
 
 spots = []
-for _ in range(2500):
+for _ in range(9000):
     x, y = R(8, W - 8), R(20, H + 20)
-    edge = x < 70 or x > 744 or y < 80 or y > 420
-    if free(x, y - 12, 18) and all(abs(x - a) > 30 or abs(y - b) > 23 for a, b in spots) and (edge or random.random() < 0.08):
+    edge = x < 70 or x > W - 90 or y < 80 or y > H - 50
+    if free(x, y - 12, 18) and all(abs(x - a) > 30 or abs(y - b) > 23 for a, b in spots) and (edge or random.random() < 0.13):
         spots.append((x, y))
         tree(x, y)
 
@@ -279,9 +289,9 @@ for x1, x2, y in ((224, 256, 170), (304, 352, 170), (524, 552, 170), (120, 148, 
     fence(x1, x2, y)
 
 objects += [(160, windmill), (336, tent), (204, well)]
-for i in range(400):
+for i in range(1800):
     x, y = R(10, W - 10), R(10, H - 10)
-    if free(x, y, 14) and all(abs(x - a) > 26 or abs(y - b) > 40 for a, b in spots) and len(spots) < 400:
+    if free(x, y, 14) and all(abs(x - a) > 26 or abs(y - b) > 40 for a, b in spots):
         spots.append((x, y))
         (bush if i % 3 else rock)(x, y)
 
@@ -343,6 +353,107 @@ mailbox(512, 170)
 mailbox(240, 366)
 objects += [(362, gazebo), (420, picnic), (430, flower_garden), (424, beehives), (208, signpost), (428, boat)]
 
+# STONE CIRCLE: north, in the middle of the map
+def stone_circle():
+    for i in range(10):
+        x, y = 1010 + 58 * math.cos(i * math.pi / 5 + 0.3), 92 + 34 * math.sin(i * math.pi / 5 + 0.3)
+        shadow(x + 3, y, 11, 4)
+        d.rounded_rectangle((x - 7, y - 24, x + 7, y), 5, fill="#a9adbb", outline=OUT)
+    blob(1010, 92, 14, 8, "#9fe8ff", OUT)
+
+# CASTLE: top right corner
+def castle():
+    shadow(1460, 156, 130, 14)
+    d.rectangle((1370, 70, 1550, 150), fill="#b9bdc9", outline=OUT, width=2)
+    for x in (1345, 1435, 1535):
+        d.rectangle((x, 46, x + 40, 152), fill="#cfd3dd", outline=OUT, width=2)
+        d.polygon([(x - 6, 48), (x + 20, 8), (x + 46, 48)], fill="#4a7fc1", outline=OUT)
+        d.rectangle((x + 15, 68, x + 25, 84), fill="#ffd978", outline=OUT)
+    d.rounded_rectangle((1440, 108, 1470, 150), 14, fill="#80522f", outline=OUT, width=2)
+
+# LAKE with a fishing pier: east of the village, below the main road
+for rx, ry, color in ((138, 118, "#b99a68"), (130, 110, "#d5f1ee"), (126, 106, "#48aacd"), (90, 72, "#3592bf")):
+    blob(1010, 450, rx, ry, color)
+d.rectangle((996, 326, 1024, 420), fill="#b57d4c", outline=OUT)
+for y in range(334, 420, 9):
+    d.line((997, y, 1023, y), fill="#80522f")
+for x, y in ((930, 420), (1075, 490), (960, 520), (1085, 400)):
+    blob(x, y, 10, 5, "#4f9e48", "#2f6b3c"); blob(x + 2, y - 2, 3, 3, "#ffb3d1")
+
+# EAST VILLAGE: far right, two houses, stalls and lamps
+house(1360, 380, "#d9a33f", "#a8752a", "#f2c25c")
+house(1545, 390, "#d65f4c", "#a83f3c", "#f08a6a")
+for spot in ((1385, 500), (1515, 500)):
+    lamp(*spot)
+bench(1420, 372)
+
+# ORCHARD: left, apple trees
+def apple_tree(x, y):
+    def draw():
+        shadow(x + 3, y, 18, 6)
+        d.rectangle((x - 3, y - 16, x + 3, y), fill="#80522f", outline=OUT)
+        blob(x, y - 30, 20, 18, "#43895a", OUT)
+        for ox, oy in ((-9, -34), (6, -38), (10, -26), (-5, -22)):
+            blob(x + ox, y + oy, 3, 3, "#e5484d", OUT)
+    objects.append((y, draw))
+
+for x in (80, 130, 260, 310):
+    for y in (500, 640):
+        apple_tree(x, y)
+
+# DESERT CAMP: pyramid and cacti, bottom left
+def pyramid():
+    d.polygon([(20, 900), (90, 790), (160, 900)], fill="#d9ab5c", outline=OUT)
+    d.polygon([(90, 790), (160, 900), (112, 900)], fill="#bd8f49", outline=OUT)
+
+def cactus(x, y):
+    def draw():
+        shadow(x + 2, y, 12, 4)
+        for box in ((x - 5, y - 36, x + 5, y), (x - 15, y - 26, x - 8, y - 12), (x + 8, y - 30, x + 15, y - 16),
+                    (x - 12, y - 16, x, y - 10), (x, y - 20, x + 12, y - 14)):
+            d.rounded_rectangle(box, 3, fill="#4f9e48", outline="#2f6b3c")
+    objects.append((y, draw))
+
+for spot in ((40, 780), (300, 800), (330, 890), (245, 920), (60, 930), (290, 760)):
+    cactus(*spot)
+
+# MUSHROOM GROVE: bottom, right of the south road
+def mushroom(x, y, r):
+    def draw():
+        shadow(x + 3, y, r, r // 3)
+        d.rectangle((x - r // 3, y - r, x + r // 3, y), fill="#fff0cf", outline=OUT)
+        d.pieslice((x - r, y - 2 * r, x + r, y), 180, 360, fill="#e0453a", outline=OUT)
+        for ox in (-r // 2, r // 3):
+            blob(x + ox, y - r - r // 3, r // 7 + 1, r // 7 + 1, "#fff4d6")
+    objects.append((y, draw))
+
+for spot in ((500, 790, 26), (630, 775, 18), (490, 880, 18), (600, 905, 30), (540, 932, 14)):
+    mushroom(*spot)
+
+# SNOW FIELD: snowy pines and snowmen, bottom right
+def snow_pine(x, y):
+    def draw():
+        shadow(x + 3, y, 16, 5)
+        for i, w in enumerate((20, 15, 10)):
+            b = y - 6 - i * 13
+            d.polygon([(x - w, b), (x, b - 22), (x + w, b)], fill="#356a68", outline=OUT)
+            d.polygon([(x - 6, b - 15), (x, b - 22), (x + 6, b - 15)], fill="#ffffff")
+    objects.append((y, draw))
+
+def snowman(x, y):
+    def draw():
+        shadow(x + 3, y, 13, 4)
+        for oy, r in ((-10, 12), (-27, 9), (-40, 7)):
+            blob(x, y + oy, r, r, "#ffffff", OUT)
+        d.polygon([(x, y - 40), (x + 11, y - 38), (x, y - 36)], fill="#ff8c3a")
+    objects.append((y, draw))
+
+for spot in ((1290, 810), (1330, 880), (1285, 935), (1400, 930), (1550, 790), (1600, 870), (1540, 935), (1650, 930)):
+    snow_pine(*spot)
+snowman(1335, 800); snowman(1570, 835)
+
+objects += [(120, stone_circle), (150, castle), (900, pyramid)]
+
 for _, draw in sorted(objects, key=lambda o: o[0]):
     draw()
 # DUCKS: on the river
@@ -370,4 +481,4 @@ for i in range(34):
 im.paste((20, 32, 60), (0, 0), shade)
 im = Image.blend(im, Image.new("RGB", (W, H), "#ffb45e"), 0.07)
 
-im.resize((W * 2, H * 2), Image.NEAREST).save("assets/map.png", optimize=True)
+im.save("assets/map.png", optimize=True)
