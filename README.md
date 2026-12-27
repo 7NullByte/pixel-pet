@@ -4,7 +4,7 @@ Zwierzak w README, którego emocje zależą od Twojej publicznej aktywności na 
 
 ## Dodaj do swojego README
 ```markdown
-![pixel-pet](https://TWOJA-DOMENA.vercel.app/api/pet?user=TWOJ_LOGIN&species=fox&theme=neon&name=Bajt)
+![pixel-pet](https://7petpixel.vercel.app/api/pet?user=TWOJ_LOGIN&species=fox&theme=neon&name=Bajt)
 ```
 
 | Parametr | Wartości | Domyślnie |
@@ -38,11 +38,6 @@ Liczba publicznych zdarzeń z 7 dni: 40+ excited, 15+ happy, 6+ ok, 3+ bored, 1+
 | ![bored](examples/mood-bored.svg) | ![sad](examples/mood-sad.svg) | ![sleep](examples/mood-sleep.svg) |
 
 XP, poziom i seria liczone są z maksymalnie 300 ostatnich publicznych zdarzeń, więc mogą spadać.
-
-## Własny hosting
-1. Zaimportuj to repo w [Vercel](https://vercel.com/new).
-2. Dodaj zmienną `GITHUB_TOKEN` (token tylko do odczytu publicznych danych), aby mieć wyższy limit API.
-3. Kliknij Deploy i użyj swojej domeny w linku.
 
 ## Rozwój
 ```bash
