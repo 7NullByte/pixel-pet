@@ -1,4 +1,3 @@
-"""Optional saved progress (Upstash Redis REST). Without the env variables nothing is stored."""
 import json, os, urllib.request
 
 def command(*args):
