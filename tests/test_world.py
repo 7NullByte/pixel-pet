@@ -9,6 +9,7 @@ class WorldTest(unittest.TestCase):
         self.assertEqual(world.clean("wejdz na http://x.y"), "wejdz na [link]")
         self.assertTrue(world.walkable(800, 580))
         self.assertFalse(world.walkable(800, 460))
+        self.assertTrue(world.walkable(560, 380))
         md = '<img src="https://a.app/api/pet?user=Bob&amp;species=dog">'
         self.assertEqual(world.pet_link(md, "bob")["species"], "dog")
         self.assertIsNone(world.pet_link(md, "eve"))

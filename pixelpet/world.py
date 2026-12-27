@@ -2,7 +2,7 @@
 import base64, hashlib, hmac, html, re, time, unicodedata
 from urllib.parse import parse_qs, urlsplit
 
-WALK = [(752,0,848,320),(0,432,1671,528),(600,320,1000,680),(752,680,848,940),(320,310,384,432),(1120,300,1184,432)]
+WALK = [(752,0,848,320),(0,432,1671,528),(600,320,1000,680),(752,680,848,940),(528,310,592,432),(1120,300,1184,432)]
 BAD = ("kurw", "chuj", "huj", "pierdol", "pierdal", "jeb", "pizd", "cwel", "szmat", "dziwk", "skurw",
        "fuck", "shit", "bitch", "cunt", "nigg", "fagg", "porn", "whore")
 

@@ -3,10 +3,13 @@ const canvas = $("canvas"), ctx = canvas.getContext("2d"), map = new Image();
 map.src = "assets/map.png";
 const me = { x: 800, y: 580 }, seen = new Map(), keys = new Set();
 let myName = "", target = null, outbox = null;
+const sprites = new Map();
 
 const ERRORS = {
   readme: "Dodaj do README profilu (repo o nazwie Twojego loginu) link do peta: /api/pet?user=TWOJ_LOGIN",
   pet: "Link do peta w README ma błędne parametry.",
+  redis: "Baza Redis odrzuca połączenie. Sprawdź URL i token REST w Vercel.",
+  login: "Zaloguj się ponownie, żeby wczytać swojego peta.",
   oauth: "Logowanie się nie udało, spróbuj ponownie.",
   setup: "Gra nie jest jeszcze skonfigurowana na serwerze.",
 };
@@ -20,7 +23,8 @@ async function sync() {
     const res = await fetch("/api/game", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json();
     $("#join").hidden = res.ok;
-    if (ERRORS[data.error]) $("#msg").textContent = ERRORS[data.error];
+    if (!res.ok) $("#msg").textContent = (ERRORS[data.error] || "Błąd serwera " + res.status) + (data.code ? ` (${data.code})` : "");
+    if (!res.ok && body.say) outbox = body.say;
     if (res.ok) {
       myName = data.me;
       for (const name of [...seen.keys()]) if (!data.players[name]) seen.delete(name);
@@ -35,26 +39,28 @@ async function sync() {
       }));
       $("#log").scrollTop = 1e6;
     }
-  } catch { /* offline: try again */ }
+  } catch {
+    if (body.say) outbox = body.say;
+    $("#join").hidden = false;
+    $("#msg").textContent = "Brak odpowiedzi z serwera gry, ponawiam…";
+  }
   setTimeout(sync, $("#join").hidden ? 1500 : 5000);
 }
 
 const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,1671,528],[600,320,1000,680],[752,680,848,940],[528,310,592,432],[1120,300,1184,432]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
 
 function pet(p, name, x, y) {
-  const art = p.pet || SPRITES[p.species] || SPRITES.cat;
-  const fills = { x: "#1f2328", o: p.color, d: "#6b4a3a", w: "#ffffff" };
-  [...art].forEach((c, i) => {
-    if (!fills[c]) return;
-    ctx.fillStyle = fills[c];
-    ctx.fillRect(x - 28 + (i % 14) * 4, y - 40 + Math.floor(i / 14) * 4, 4, 4);
-  });
-  ctx.fillStyle = "#1f2328";
-  for (const ex of [-10, 6]) ctx.fillRect(x + ex, y - 24, 4, 4);
+  const src = `/api/game?a=sprite&u=${name}&v=${p.v}`;
+  let img = sprites.get(src);
+  if (!img) { img = new Image(); img.src = src; sprites.set(src, img); }
+  const moving = Math.abs(x - (p.lx ?? x)) + Math.abs(y - (p.ly ?? y)) > 0.3;
+  p.lx = x; p.ly = y;
+  const hop = moving && Math.floor(performance.now() / 140) % 2 ? 4 : 0;
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, x - 36, y - 56 - hop, 72, 56);
   ctx.font = "bold 16px monospace"; ctx.textAlign = "center";
   ctx.lineWidth = 4; ctx.strokeStyle = "#1f2328"; ctx.fillStyle = "#fff";
   const label = `${p.name} @${name}`;
-  ctx.strokeText(label, x, y - 46); ctx.fillText(label, x, y - 46);
+  ctx.strokeText(label, x, y - 62); ctx.fillText(label, x, y - 62);
 }
 
 let last = performance.now();
@@ -69,14 +75,14 @@ function frame(now) {
   }
   if (free(me.x + vx * step, me.y)) me.x += vx * step;
   if (free(me.x, me.y + vy * step)) me.y += vy * step;
-  ctx.drawImage(map, 0, 0, canvas.width, canvas.height);
+  requestAnimationFrame(frame);
+  if (map.complete && map.naturalWidth) ctx.drawImage(map, 0, 0, canvas.width, canvas.height);
   const all = [...seen].map(([name, p]) => {
     if (name === myName) return [p, name, me.x, me.y];
     p.dx += (p.x - p.dx) * 0.08; p.dy += (p.y - p.dy) * 0.08;
     return [p, name, p.dx, p.dy];
   }).sort((a, b) => a[3] - b[3]);
   for (const a of all) pet(...a);
-  requestAnimationFrame(frame);
 }
 
 addEventListener("keydown", (e) => {
