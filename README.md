@@ -155,3 +155,12 @@ python -m pixelpet
 ## License
 
 [MIT](LICENSE)
+
+## Pet World (multiplayer)
+
+Play with your pet on a shared map: `/game.html`. To join, your profile README must contain your own `/api/pet?user=YOUR_LOGIN` link.
+
+Server setup:
+1. Create a GitHub OAuth App (Settings → Developer settings → OAuth Apps), callback URL `https://YOUR_DOMAIN/api/game`.
+2. Add `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `SESSION_SECRET` (long random text), `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` to the environment.
+3. Redeploy.
