@@ -28,7 +28,6 @@ def card(q, fetch):
     cfg = config.validate(cfg)
     online = fetch is github.fetch_events
     live = online and not team
-    # independent requests run at the same time, so we wait only for the slowest one
     with ThreadPoolExecutor(5) as pool:
         events_job = pool.submit(fetch, source)
         saved_job = pool.submit(store.load, source)
