@@ -48,7 +48,7 @@ function receive(name, p) {
 function follow(p, ms) {
   let length = 0, from = [p.dx, p.dy];
   for (const to of p.queue) { length += Math.hypot(to[0] - from[0], to[1] - from[1]); from = to; }
-  let step = ms * Math.max(SPEED * 0.5, length / 450);
+  let step = ms * Math.max(SPEED * 0.5, length / 1000);
   while (p.queue.length && step > 0) {
     const [x, y] = p.queue[0];
     const d = Math.hypot(x - p.dx, y - p.dy);
@@ -77,7 +77,7 @@ async function sync() {
     $("#msg").textContent = "No response from the game server, retrying…";
   }
   const company = seen.size > 1;
-  setTimeout(sync, !$("#join").hidden || document.hidden ? 5000 : company ? 250 : 2000);
+  setTimeout(sync, !$("#join").hidden || document.hidden ? 5000 : company ? 1000 : 2000);
 }
 
 function showChat(data) {
@@ -181,7 +181,10 @@ function ambient(t) {
   ctx.restore();
 }
 
-const free = (x, y) => ((x - 800) / 90) ** 2 + ((y - 460) / 70) ** 2 >= 1 && [[752,0,848,320],[0,432,3344,528],[600,320,1000,680],[752,680,848,1884],[528,310,592,432],[1120,300,1184,432],[176,356,320,416],[224,390,288,432],[144,528,192,688],[152,688,184,756],[0,1360,3344,1456],[2400,0,2496,1884],[1984,240,2056,432],[1880,100,2160,260],[2880,320,2952,432],[2780,300,3060,360],[1984,528,2056,660],[1992,660,2048,840],[2496,840,2800,912],[2760,760,3040,1000],[360,1120,432,1360],[240,1080,560,1160],[360,1456,432,1680],[260,1640,540,1720],[2840,1456,2912,1640],[2720,1620,3040,1720],[1120,1456,1192,1600],[1040,1580,1320,1700]].some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+const free = (x, y) => {
+  const [cx, cy, rx, ry] = POND;
+  return ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 >= 1 && WALK.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+};
 
 function pet(p, name, x, y) {
   const src = `/api/game?a=sprite&u=${name}&v=${p.v}`;

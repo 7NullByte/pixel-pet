@@ -1,11 +1,11 @@
 import json, os
-from . import config, game
+from . import config, game, world
 from .font import pixel_text
 from .render import sprite, accessory, render
 from .sprites import SPECIES
 
 HEADINGS = ["Quick start", "How it works", "Features", "Parameters", "Pets", "Accessories",
-            "Moods", "Growth", "FAQ", "Project layout", "Development", "License"]
+            "Moods", "Growth", "FAQ", "Project layout", "Development", "License", "Self-hosting", "Pet World"]
 WEAR = ["bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch",
         "chef", "graduate", "cowboy", "viking", "antenna", "tie", "medal", "mustache"]
 SITE = "https://7petpixel.vercel.app/"
@@ -23,6 +23,8 @@ def title(x, y, text, size):
             + pixel_text(x, y, text, size, "#ffd23f", True, True))
 
 def canvas(name, height, body):
+    if 'class="lid"' in body:
+        body = "<style>.lid{opacity:0}</style>" + body
     with open(f"docs/{name}.svg", "w", encoding="utf-8") as f:
         f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}" viewBox="0 0 900 {height}">'
                 f'<defs><pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse"><rect x="10" y="10" width="4" height="4" fill="#fff" opacity=".07"/></pattern></defs>'
@@ -39,8 +41,13 @@ def export_sprites():
     with open("assets/sprites.js", "w", encoding="utf-8") as f:
         f.write(f"const SPRITES = {json.dumps(data)};\nconst COLORS = {json.dumps(colors)};\n")
 
+def export_walk():
+    with open("assets/walk.js", "w", encoding="utf-8") as f:
+        f.write(f"const WALK = {json.dumps(world.WALK, separators=(',', ':'))};\nconst POND = {json.dumps(world.POND)};\n")
+
 def build():
     export_sprites()
+    export_walk()
     os.makedirs("docs", exist_ok=True)
     slideshow()
     for heading in HEADINGS:

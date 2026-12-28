@@ -34,7 +34,10 @@ def join(code):
     if cfg["species"] == "auto":
         cfg["species"] = github.pet_for_language(login)
     cfg = config.validate(cfg)
-    grown = store.load(login) or game.new_state()
+    try:
+        grown = store.load(login) or game.new_state()
+    except store.StoreError:
+        grown = game.new_state()
     try:
         game.update(grown, github.fetch_events(login), cfg, datetime.now(tz.DEFAULT))
     except OSError:

@@ -2,5 +2,5 @@
 Add new species in `pixelpet/sprites.py`. Run the tests before opening a pull request.
 
 ## Ideas
-- blinking and more animations
-- seasonal outfits
+- more animations
+- new accessories and themes

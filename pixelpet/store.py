@@ -1,5 +1,7 @@
 import json, os, urllib.request
 
+KEEP_SECONDS = 180 * 86400
+
 class StoreError(OSError):
     pass
 
@@ -44,14 +46,12 @@ def pipeline(*commands):
     return [item.get("result") for item in reply]
 
 def load(key):
-    try:
-        value = command("GET", "pet:" + key.lower())
-    except StoreError:
-        return None
+    # A failed read raises StoreError, so it is never mistaken for a new pet.
+    value = command("GET", "pet:" + key.lower())
     return json.loads(value) if value else None
 
 def save(key, state):
     try:
-        command("SET", "pet:" + key.lower(), json.dumps(state))
+        command("SET", "pet:" + key.lower(), json.dumps(state), "EX", KEEP_SECONDS)
     except StoreError:
         pass

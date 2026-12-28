@@ -1,4 +1,4 @@
-import re, unicodedata, urllib.request
+import json, os, re, unicodedata, urllib.request
 from functools import lru_cache
 from datetime import timedelta, timezone
 from html import unescape
@@ -45,11 +45,25 @@ def from_profile(html):
     offset = re.search(r'data-hours-ahead-of-utc="(-?[\d.]+)"', html)
     return timezone(timedelta(hours=float(offset[1]))) if offset else DEFAULT
 
+def from_api(user):
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        return DEFAULT
+    req = urllib.request.Request(f"https://api.github.com/users/{user}",
+                                 headers={"User-Agent": "pixel-pet", "Authorization": "Bearer " + token})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return zone_for_location(json.load(r).get("location") or "") or DEFAULT
+    except (OSError, ValueError, AttributeError):
+        return DEFAULT
+
 @cached(3600)
 def user_timezone(user):
     req = urllib.request.Request(f"https://github.com/{user}", headers={"User-Agent": "pixel-pet"})
     try:
         with urllib.request.urlopen(req, timeout=8) as r:
-            return from_profile(r.read().decode("utf-8", "replace"))
+            zone = from_profile(r.read().decode("utf-8", "replace"))
     except (OSError, ValueError):
-        return DEFAULT
+        zone = DEFAULT
+    # If the profile page changes or fails, the API still gives the location.
+    return from_api(user) if zone is DEFAULT else zone

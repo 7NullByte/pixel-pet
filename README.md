@@ -8,11 +8,13 @@
 ![license](https://img.shields.io/badge/license-MIT-green)
 ![python](https://img.shields.io/badge/python-3-blue)
 
-[**Open the pet builder**](https://7petpixel.vercel.app) · [Quick start](#quick-start) · [Parameters](#parameters) · [FAQ](#faq)
+[**Open the pet builder**](https://7petpixel.vercel.app) · [Quick start](#quick-start) · [Parameters](#parameters) · [Pet World](#pet-world) · [Self-hosting](#self-hosting) · [FAQ](#faq)
 
 </div>
 
-## Quick start
+<a id="quick-start"></a>
+
+## ![Quick start](docs/title-quick-start.svg)
 
 No fork, no token, no setup.
 
@@ -26,11 +28,15 @@ No fork, no token, no setup.
 
 Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this line for you and lets you draw your own pet.
 
-## How it works
+<a id="how-it-works"></a>
+
+## ![How it works](docs/title-how-it-works.svg)
 
 ![how it works](docs/how-it-works.svg)
 
-## Features
+<a id="features"></a>
+
+## ![Features](docs/title-features.svg)
 
 - 26 species, 9 themes, 23 accessories
 - 9 excited faces for your own pet
@@ -41,7 +47,9 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 - draw your own pet pixel by pixel in the builder
 - compact mode with `stats=off`
 
-## Parameters
+<a id="parameters"></a>
+
+## ![Parameters](docs/title-parameters.svg)
 
 | Parameter | Values | Default |
 |---|---|---|
@@ -70,99 +78,9 @@ Prefer clicking? The [pet builder](https://7petpixel.vercel.app) writes this lin
 
 </details>
 
-## Self-hosting and GitHub Action
+<a id="pet-world"></a>
 
-**GitHub Action** (no dependency on the hosted server):
-
-```yaml
-- uses: 7NullByte/pixel-pet@main
-  with:
-    query: user=YOUR_USERNAME&species=auto
-    output: pet.svg
-```
-
-Commit the generated file in a later step.
-
-**Saved progress (self-hosting):** set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
-
-**Accurate activity and streak:** set `GITHUB_TOKEN` on the server to use the contribution calendar. Without it only recent public events are counted.
-
-**Time zone:** taken from the profile location, then the profile's local time, otherwise UTC+1.
-
-## Pets
-
-<details>
-<summary>See all pets</summary>
-
-![all pets, changing every 2 seconds](docs/slideshow.svg)
-
-</details>
-
-## Accessories
-
-<details>
-<summary>See all accessories</summary>
-
-![accessories](docs/accessories.svg)
-
-</details>
-
-## Moods
-
-Public events in the last 7 days: 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ sad, 0 sleeping.
-
-<table>
-<tr><td align="center"><img src="examples/mood-excited.svg" alt="excited" width="260"><br>excited</td><td align="center"><img src="examples/mood-happy.svg" alt="happy" width="260"><br>happy</td><td align="center"><img src="examples/mood-ok.svg" alt="ok" width="260"><br>ok</td></tr>
-<tr><td align="center"><img src="examples/mood-bored.svg" alt="bored" width="260"><br>bored</td><td align="center"><img src="examples/mood-sad.svg" alt="sad" width="260"><br>sad</td><td align="center"><img src="examples/mood-sleep.svg" alt="sleep" width="260"><br>sleep</td></tr>
-</table>
-
-## Growth
-
-| Stage | Level | Look |
-|---|---|---|
-| Egg | 1 | waiting to hatch |
-| Baby | 2 | small pet |
-| Adult | 5 | bow tie |
-| Legend | 10 | crown |
-
-**XP per event:** release 40, pull request 25, review 15, push 10, issue 8, new branch or repo 5, comment 3, other 1.
-
-## FAQ
-
-**Why did my level drop?** XP is based on up to 300 recent public events. Nothing is stored.
-
-**Why is the image outdated?** Responses are cached for up to an hour, and GitHub caches images too.
-
-**Are private contributions counted?** No, only public events.
-
-## Project layout
-
-```
-api/pet.py        HTTP endpoint
-pixelpet/         game logic, sprites, SVG renderer
-index.html        pet builder page
-game.html         multiplayer game page (served as /game)
-api/game.py       game endpoint: login, positions, chat, pet sprite
-tools/make_map.py draws the game map
-assets/           builder styles and script
-tests/            unit tests
-```
-
-## Development
-
-Requires Python 3.11 or newer.
-
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -v
-python -m pixelpet
-```
-
-## License
-
-[MIT](LICENSE)
-
-## Pet World (multiplayer)
+## ![Pet World](docs/title-pet-world.svg)
 
 Walk around a shared village with your own pet and chat with other players: **[7petpixel.vercel.app/game](https://7petpixel.vercel.app/game)**
 
@@ -191,3 +109,141 @@ Walk around a shared village with your own pet and chat with other players: **[7
 The map fills the browser window and the camera follows your pet. You can walk on the roads, the plaza, the bridge, the market square and the pier.
 
 Messages are limited to 120 characters, one every 2 seconds. Links and profanity are filtered.
+
+<a id="self-hosting"></a>
+
+## ![Self-hosting](docs/title-self-hosting.svg)
+
+### GitHub Action
+
+Renders the card in your own repository, without the hosted server. Save this as `.github/workflows/pet.yml` in your profile repository:
+
+```yaml
+name: pixel-pet
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  pet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: 7NullByte/pixel-pet@main
+        with:
+          query: user=YOUR_USERNAME&species=auto
+          output: pet.svg
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pet.svg
+          git diff --cached --quiet || git commit -m "Update pet"
+          git push
+```
+
+Then add `![pixel-pet](pet.svg)` to your profile `README.md`.
+
+### Server settings
+
+| Environment variable | What it does |
+|---|---|
+| `GITHUB_TOKEN` | Uses the contribution calendar for mood, weekly activity and streak |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Saves pet progress; required for Pet World |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | GitHub OAuth app for Pet World login |
+| `SESSION_SECRET` | Long random string that signs Pet World sessions |
+
+For Pet World, set the OAuth app's callback URL to `https://YOUR_DOMAIN/api/game`.
+
+**Time zone:** taken from the profile location, then the profile's local time, otherwise UTC+1.
+
+<a id="pets"></a>
+
+## ![Pets](docs/title-pets.svg)
+
+![all pets, changing every 2 seconds](docs/slideshow.svg)
+
+<a id="accessories"></a>
+
+## ![Accessories](docs/title-accessories.svg)
+
+<details>
+<summary>See all accessories</summary>
+
+![accessories](docs/accessories.svg)
+
+</details>
+
+<a id="moods"></a>
+
+## ![Moods](docs/title-moods.svg)
+
+Activity in the last 7 days (public events, or contributions if the server has a `GITHUB_TOKEN`): 40+ excited, 15+ happy, 6+ calm, 3+ bored, 1+ sad, 0 sleeping.
+
+<table>
+<tr><td align="center"><img src="examples/mood-excited.svg" alt="excited" width="260"><br>excited</td><td align="center"><img src="examples/mood-happy.svg" alt="happy" width="260"><br>happy</td><td align="center"><img src="examples/mood-ok.svg" alt="ok" width="260"><br>ok</td></tr>
+<tr><td align="center"><img src="examples/mood-bored.svg" alt="bored" width="260"><br>bored</td><td align="center"><img src="examples/mood-sad.svg" alt="sad" width="260"><br>sad</td><td align="center"><img src="examples/mood-sleep.svg" alt="sleep" width="260"><br>sleep</td></tr>
+</table>
+
+<a id="growth"></a>
+
+## ![Growth](docs/title-growth.svg)
+
+| Stage | Level | Look |
+|---|---|---|
+| Egg | 1 | waiting to hatch |
+| Baby | 2 | small pet |
+| Adult | 5 | bow tie |
+| Legend | 10 | crown |
+
+**XP per event:** release 40, pull request 25, review 15, push 10, issue 8, new branch or repo 5, comment 3, other 1.
+
+<a id="faq"></a>
+
+## ![FAQ](docs/title-faq.svg)
+
+**Why did my level drop?** XP comes from public events, and GitHub only returns recent ones. A server with Redis saves your progress (until the card goes unrequested for 180 days); without it, XP is recalculated each time and can go down.
+
+**Why is the image outdated?** Responses are cached for up to an hour, and GitHub caches images too.
+
+**Are private contributions counted?** XP counts public events only. With a `GITHUB_TOKEN`, mood, weekly activity and streak follow the contribution calendar, which may include private contributions if your profile shows them.
+
+<a id="project-layout"></a>
+
+## ![Project layout](docs/title-project-layout.svg)
+
+```
+api/pet.py        HTTP endpoint
+pixelpet/         game logic, sprites, SVG renderer
+index.html        pet builder page
+game.html         multiplayer game page (served as /game)
+api/game.py       game endpoint: login, positions, chat, pet sprite
+tools/make_map.py draws the game map
+assets/           builder styles and script
+tests/            unit tests
+docs/             README graphics (generated)
+examples/         sample cards (generated)
+action.yml        GitHub Action
+```
+
+<a id="development"></a>
+
+## ![Development](docs/title-development.svg)
+
+Requires Python 3.11 or newer.
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -v
+python -m pixelpet   # regenerates docs/, examples/ and assets/sprites.js
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+<a id="license"></a>
+
+## ![License](docs/title-license.svg)
+
+[MIT](LICENSE)
+

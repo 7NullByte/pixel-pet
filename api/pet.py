@@ -34,12 +34,16 @@ def card(q, fetch):
         species_job = pool.submit(github.pet_for_language, user) if auto and not team else None
         events = events_job.result()
         now = datetime.now(zone_job.result() if zone_job else tz.DEFAULT)
-        state = saved_job.result() or game.new_state()
+        try:
+            state, writable = saved_job.result() or game.new_state(), True
+        except store.StoreError:
+            state, writable = game.new_state(), False
         calendar = calendar_job.result() if calendar_job else None
         if species_job:
             cfg["species"] = species_job.result()
     state = game.update(state, events, cfg, now)
-    store.save(source, state)
+    if writable:
+        store.save(source, state)
     if calendar:
         game.use_calendar(state, calendar, cfg, now.date())
     return render(state, cfg, now)

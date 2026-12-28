@@ -1,5 +1,15 @@
 # Changelog
 
+## Fixes
+
+- Show the eyes of pets in the README graphics.
+- Keep saved progress when Redis cannot be read.
+- Stop the chat filter from censoring words such as "night".
+- Expire saved pets after 180 days without a card request.
+- Poll the game server less often.
+- Share one walkable area between server and browser.
+- Fall back to the GitHub API for the time zone.
+
 ## Reliability update
 
 - Prevent duplicate events in one GitHub response from granting XP more than once.
