@@ -6,8 +6,7 @@ from .sprites import SPECIES
 
 HEADINGS = ["Quick start", "How it works", "Features", "Parameters", "Pets", "Accessories",
             "Moods", "Growth", "FAQ", "Project layout", "Development", "License", "Self-hosting", "Pet World"]
-WEAR = ["bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch",
-        "chef", "graduate", "cowboy", "viking", "antenna", "tie", "medal", "mustache"]
+WEAR = config.ACCESSORIES[2:]  # without "auto" and "none"
 SITE = "https://7petpixel.vercel.app/"
 
 def pet(species, x, y, wear="none", mood="happy", scale=1.0):
@@ -45,9 +44,16 @@ def export_walk():
     with open("assets/walk.js", "w", encoding="utf-8") as f:
         f.write(f"const WALK = {json.dumps(world.WALK, separators=(',', ':'))};\nconst POND = {json.dumps(world.POND)};\n")
 
+def export_options():
+    lists = {"species": list(SPECIES), "theme": config.THEMES, "accessory": config.ACCESSORIES,
+             "excited": config.EXCITED_FACES, "hide": config.HIDEABLE}
+    with open("assets/options.js", "w", encoding="utf-8") as f:
+        f.write(f"const LISTS = {json.dumps(lists)};\n")
+
 def build():
     export_sprites()
     export_walk()
+    export_options()
     os.makedirs("docs", exist_ok=True)
     slideshow()
     for heading in HEADINGS:
@@ -55,8 +61,8 @@ def build():
     parade = "".join(pet(s, -7 + i * 145, 125) for i, s in enumerate(["cat", "fox", "panda", "unicorn", "lion", "alien"]))
     canvas("banner", 300, logo(144, 10, 6) + title(520, 76, "pixel-pet", 9)
            + label(450, 130, "A companion that lives on your GitHub activity") + parade)
-    canvas("accessories", 1070, "".join(
-        pet("cat", i % 4 * 225 + 18 + 112 * (i // 4 == 5), i // 4 * 175 + 10, w) + label(i % 4 * 225 + 113 + 112 * (i // 4 == 5), i // 4 * 175 + 182, w)
+    canvas("accessories", 1085, "".join(
+        pet("cat", i % 4 * 225 + 18 + 112 * (i // 4 == 5), i // 4 * 175 + 10, w) + label(i % 4 * 225 + 113 + 112 * (i // 4 == 5), i // 4 * 175 + 194, w)
         for i, w in enumerate(WEAR)))
     steps = [("1. You code", "push, review, release"), ("2. We count", "public events only"), ("3. Pet reacts", "mood, XP, level")]
     canvas("how-it-works", 130, "".join(

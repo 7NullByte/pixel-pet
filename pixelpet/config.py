@@ -4,16 +4,17 @@ from .sprites import SPECIES
 DEFAULTS = {"name": "Byte", "species": "cat", "color": "", "theme": "dark", "accessory": "auto", "stats": "on", "pet": "", "face": "on", "hide": "", "excited": "classic",
             "mood_thresholds": {"excited": 40, "happy": 15, "ok": 6, "bored": 3, "sad": 1}}
 
+THEMES = ("dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro")
+ACCESSORIES = ("auto", "none", "bow", "crown", "glasses", "tophat", "headphones", "flower", "halo", "scarf",
+               "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch", "chef", "graduate",
+               "cowboy", "viking", "antenna", "tie", "medal", "mustache")
 EXCITED_FACES = ("classic", "wink", "stars", "love", "tongue", "bigeyes", "cool", "grin", "shock")
 HIDEABLE = ("name", "mood", "level", "xp", "streak", "week", "effects", "season")
 RETIRED = ("achievements", "progress")
 
 def validate(cfg):
-    for key, allowed in (("species", (*SPECIES, "custom")), ("face", ("on", "off")), ("theme", ("dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro")),
-                         ("accessory", ("auto", "none", "bow", "crown", "glasses", "tophat", "headphones",
-                                       "flower", "halo", "scarf", "partyhat", "cap", "monocle",
-                                       "wizard", "santa", "shades", "eyepatch",
-                                       "chef", "graduate", "cowboy", "viking", "antenna", "tie", "medal", "mustache")),
+    for key, allowed in (("species", (*SPECIES, "custom")), ("face", ("on", "off")), ("theme", THEMES),
+                         ("accessory", ACCESSORIES),
                          ("excited", EXCITED_FACES),
                          ("stats", ("on", "off"))):
         if cfg[key] not in allowed:

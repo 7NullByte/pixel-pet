@@ -1,12 +1,4 @@
-const OPTIONS = {
-  species: ["cat", "dog", "fox", "panda", "frog", "blob", "ghost", "robot", "rabbit", "penguin", "owl", "dragon",
-    "bear", "pig", "koala", "mouse", "lion", "unicorn", "alien", "hamster", "duck", "cow", "monkey", "bee", "turtle", "octopus"],
-  theme: ["dark", "light", "neon", "ocean", "forest", "transparent", "sunset", "candy", "retro"],
-  accessory: ["auto", "none", "bow", "crown", "glasses", "tophat",
-    "headphones", "flower", "halo", "scarf", "partyhat", "cap", "monocle", "wizard", "santa", "shades", "eyepatch",
-    "chef", "graduate", "cowboy", "viking", "antenna", "tie", "medal", "mustache"],
-  excited: ["classic", "wink", "stars", "love", "tongue", "bigeyes", "cool", "grin", "shock"],
-};
+const { hide: HIDEABLE, ...OPTIONS } = LISTS;
 const DEFAULTS = { user: "", name: "", species: "cat", theme: "dark", accessory: "auto", color: "", stats: "on", pet: "", face: "on", hide: "", vs: "", excited: "classic" };
 const LABELS = { tophat: "top hat", partyhat: "party hat", ok: "calm", sleep: "sleeping" };
 const STORAGE = "pixel-pet";
@@ -195,12 +187,11 @@ $("copy").addEventListener("click", async () => {
 });
 
 (() => {
-  const names = ["name", "mood", "level", "xp", "streak", "week", "effects", "season"];
   const box = document.createElement("div");
   box.className = "extras";
   box.innerHTML = '<label class="check"><input type="checkbox" id="auto"> <span>Pet from my top language</span></label>'
     + '<label><span>Battle with</span><input id="vs" maxlength="39" placeholder="their username"></label><h2>Show on the card</h2><div class="shown">'
-    + names.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> <span>${n}</span></label>`).join("") + "</div>";
+    + HIDEABLE.map((n) => `<label class="check"><input type="checkbox" data-hide="${n}" checked> <span>${n}</span></label>`).join("") + "</div>";
   $("stats").closest("label").after(box);
   box.addEventListener("change", () => {
     if ($("auto").checked) state.species = "auto";
